@@ -3,30 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EARNTASK — Complete Tasks &amp; Earn NPR</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>EARNTASK — Complete Tasks & Earn NPR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f6f9;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --bg: #f4f7f6;
       --surface: #ffffff;
-      --navy: #0f172a;
-      --navy-light: #334155;
-      --muted: #64748b;
+      --text: #0f172a;
+      --text-muted: #64748b;
       --border: #e2e8f0;
-      --green: #16a34a;
-      --green-dark: #15803d;
-      --green-soft: #dcfce7;
-      --blue: #2563eb;
-      --blue-soft: #dbeafe;
-      --yellow: #d97706;
-      --yellow-soft: #fef3c7;
-      --red: #dc2626;
-      --red-soft: #fee2e2;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
       --radius: 16px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius-sm: 12px;
       --nav-height: 68px;
+      --header-height: 64px;
     }
 
     * {
@@ -37,409 +41,855 @@
     }
 
     html, body {
+      height: 100%;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--navy);
-      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
       overflow-x: hidden;
     }
 
-    button, input, select { font-family: inherit; }
-
+    /* App Container */
     .app-shell {
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      background: var(--bg);
+      background: var(--surface);
       position: relative;
-      padding-bottom: calc(var(--nav-height) + 20px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.06);
     }
 
-    .hidden { display: none !important; }
-    .mt-12 { margin-top: 12px; }
-    .mt-16 { margin-top: 16px; }
-    .mb-12 { margin-bottom: 12px; }
-    .mb-16 { margin-bottom: 16px; }
+    /* Loading Overlay */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--surface);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #loadingScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .spinner-sm {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Toast Notifications */
+    #toastContainer {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      width: calc(100% - 32px);
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideDown 0.25s ease;
+      pointer-events: auto;
+    }
+
+    .toast.success { background: var(--primary-dark); }
+    .toast.error { background: var(--danger); }
+    .toast.warning { background: #d97706; }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Auth Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 20px;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 38%);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-header .brand-mark {
+      margin: 0 auto 14px;
+    }
+
+    .auth-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .auth-header p {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .form-control:read-only {
+      background: var(--bg);
+      color: var(--text-muted);
+    }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       border: none;
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 12px 16px;
       font-size: 14px;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--green); color: #fff; width: 100%; }
-    .btn-primary:hover:not(:disabled) { background: var(--green-dark); }
-    .btn-navy { background: var(--navy); color: #fff; width: 100%; }
-    .btn-outline { background: var(--surface); color: var(--navy); border: 1.5px solid var(--border); }
-    .btn-danger { background: var(--red-soft); color: var(--red); width: 100%; }
-    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
-
-    .field { margin-bottom: 14px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--navy-light);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 15px;
-      color: var(--navy);
-      background: #fff;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .input:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
-    }
-    .password-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .password-wrap .input { padding-right: 54px; }
-    .toggle-pass-btn {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-    .phone-group {
-      display: flex;
-      align-items: center;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      overflow: hidden;
-    }
-    .phone-group:focus-within {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
-    }
-    .phone-prefix {
-      padding: 12px;
-      background: #f8fafc;
-      color: var(--navy-light);
-      font-weight: 600;
-      font-size: 14px;
-      border-right: 1.5px solid var(--border);
-      white-space: nowrap;
-    }
-    .phone-group input {
-      border: none;
-      padding: 12px;
-      width: 100%;
-      font-size: 15px;
-      outline: none;
+      transition: all 0.2s ease;
     }
 
-    .card {
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
       background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.85);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary-border);
     }
 
-    /* Auth */
-    .auth-container {
-      min-height: 100vh;
-      display: flex;
+    .btn-outline:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .btn-soft {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    /* Main App Layout */
+    #mainApp {
+      display: none;
       flex-direction: column;
-      justify-content: center;
-      padding: 24px 16px;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-    .brand-header { text-align: center; margin-bottom: 24px; }
-    .brand-logo {
-      width: 60px;
-      height: 60px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #16a34a, #0f172a);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
-      margin-bottom: 12px;
-    }
-    .brand-header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-    }
-    .auth-tab {
-      border: none;
-      background: transparent;
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .auth-tab.active {
-      background: #fff;
-      color: var(--navy);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
-    .auth-alert {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 14px;
-    }
-    .auth-alert.error { background: var(--red-soft); color: var(--red); }
-    .auth-alert.success { background: var(--green-soft); color: var(--green-dark); }
-    .step-badge {
-      display: inline-block;
-      background: var(--green-soft);
-      color: var(--green-dark);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      text-transform: uppercase;
+      min-height: 100vh;
     }
 
-    /* Header */
-    .top-header {
-      background: var(--navy);
-      color: #fff;
-      padding: 16px 16px 20px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    #mainApp.active {
+      display: flex;
     }
-    .share-bar {
+
+    /* Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-height);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-user {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 12px;
-      padding: 6px 6px 6px 12px;
-      margin-bottom: 14px;
-    }
-    .share-bar input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: #e2e8f0;
-      font-size: 12px;
-      outline: none;
       min-width: 0;
-    }
-    .share-copy-btn {
-      background: var(--green);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
       cursor: pointer;
     }
-    .user-balance-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .greeting-label { font-size: 12px; color: #94a3b8; }
-    .greeting-name { font-size: 19px; font-weight: 700; color: #fff; margin-top: 2px; }
-    .balance-pill {
-      text-align: right;
-      background: rgba(22, 163, 74, 0.18);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      padding: 8px 14px;
-      border-radius: 14px;
-    }
-    .balance-label { font-size: 11px; color: #86efac; font-weight: 600; text-transform: uppercase; }
-    .balance-amount { font-size: 20px; font-weight: 800; color: #fff; margin-top: 1px; }
 
-    /* Tasks */
-    .page-content { padding: 16px; }
-    .section-title-row {
+    .avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary-border);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
     }
-    .section-title { font-size: 16px; font-weight: 700; color: var(--navy); }
-    .reward-chip {
-      background: var(--green-soft);
-      color: var(--green-dark);
+
+    .header-username {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-brand {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary-dark);
+      text-align: center;
+    }
+
+    .header-balance {
+      justify-self: end;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Tab Content */
+    .tab-view {
+      display: none;
+      flex: 1;
+      padding: 14px 14px calc(var(--nav-height) + 20px);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    /* Share Link Section */
+    .share-card {
+      background: linear-gradient(135deg, #f0fdf4, #ffffff);
+      border: 1px solid var(--primary-border);
+    }
+
+    .share-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .share-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 6px 6px 12px;
+    }
+
+    .share-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 13px;
+      color: var(--text);
+      background: transparent;
+      min-width: 0;
+    }
+
+    /* Task Info Banner */
+    .task-info-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+    }
+
+    .task-info-bar .rate {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .task-info-bar .badge {
+      background: rgba(255, 255, 255, 0.2);
       padding: 4px 10px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
     }
-    .task-list { display: flex; flex-direction: column; gap: 14px; }
-    .task-card {
-      background: var(--surface);
-      border-radius: 18px 18px 18px 4px;
-      padding: 14px;
-      box-shadow: var(--shadow);
+
+    /* Task Chat Feed */
+    .feed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .feed-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .task-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      max-height: calc(100vh - 305px);
+      min-height: 280px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
     }
-    .task-card.completed { border-color: #86efac; background: #f0fdf4; }
-    .task-card-header {
+
+    .task-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .task-bubble.completed {
+      border-color: var(--primary-border);
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 60%);
+    }
+
+    .task-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
     }
-    .task-num { font-size: 12px; font-weight: 700; color: var(--navy-light); text-transform: uppercase; }
-    .task-reward-badge {
-      font-size: 12px;
+
+    .task-code-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .task-reward-pill {
+      font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      background: var(--green-soft);
-      color: var(--green-dark);
+      background: var(--primary-light);
+      color: var(--primary-dark);
     }
-    .task-link-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-    .task-link-text {
-      font-size: 12px;
-      color: var(--blue);
-      word-break: break-all;
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
-    .task-link-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .task-code-row { display: flex; gap: 8px; }
-    .task-code-row .input { padding: 10px 12px; font-size: 14px; font-weight: 600; }
-    .task-code-row .btn { padding: 10px 16px; width: auto; white-space: nowrap; }
-    .task-feedback { font-size: 12px; font-weight: 600; margin-top: 8px; }
-    .task-feedback.err { color: var(--red); }
-    .completed-banner { color: var(--green-dark); font-size: 13px; font-weight: 700; padding-top: 4px; }
 
-    /* Payout */
-    .payout-hero {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .payout-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .payout-stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 600; }
-    .payout-stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
-    .info-notice {
-      background: var(--blue-soft);
-      color: #1e40af;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      line-height: 1.4;
-    }
-    .history-item {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .history-amount { font-size: 16px; font-weight: 800; color: var(--navy); }
-    .history-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .status-badge {
+    .task-status-done {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .task-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .task-link-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .task-link-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .task-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .code-submit-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .code-submit-row .form-control {
+      padding: 9px 12px;
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .task-error-msg {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .task-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    /* Balance Hero Card (Payout) */
+    .balance-hero {
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .balance-hero .label {
+      font-size: 12px;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    .balance-hero .amount {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 10px;
+    }
+
+    .balance-hero .meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .notice-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    /* Withdrawal History */
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .history-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
       border-radius: 999px;
       text-transform: uppercase;
-      white-space: nowrap;
+      letter-spacing: 0.03em;
     }
-    .status-PENDING { background: var(--yellow-soft); color: var(--yellow); }
-    .status-APPROVED { background: var(--blue-soft); color: var(--blue); }
-    .status-PAID { background: var(--green-soft); color: var(--green-dark); }
-    .status-REJECTED { background: var(--red-soft); color: var(--red); }
 
-    /* Profile */
-    .profile-hero { text-align: center; padding: 20px 16px; margin-bottom: 14px; }
-    .profile-avatar {
+    .status-PENDING {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .status-PAID {
+      background: var(--success-bg);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .status-REJECTED {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* Profile / ME Tab */
+    .profile-hero {
+      text-align: center;
+      padding: 20px 14px;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+
+    .avatar-lg {
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #16a34a, #0f172a);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       font-size: 28px;
       font-weight: 800;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 10px;
+      margin: 0 auto 10px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
     }
-    .profile-name { font-size: 20px; font-weight: 800; }
-    .profile-phone { font-size: 14px; color: var(--muted); margin-top: 2px; }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-box {
+
+    .profile-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .profile-uid {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: monospace;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 13px;
+      padding: 12px 8px;
       text-align: center;
+      box-shadow: var(--shadow-sm);
     }
-    .stat-box-val { font-size: 18px; font-weight: 800; color: var(--green-dark); }
-    .stat-box-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
     .info-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 13px;
       gap: 12px;
     }
-    .info-row:last-child { border-bottom: none; }
-    .info-key { color: var(--muted); }
-    .info-val { color: var(--navy); font-weight: 600; text-align: right; word-break: break-all; }
 
-    /* Bottom Nav */
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .info-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      word-break: break-all;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg {
+      width: 44px;
+      height: 44px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .empty-state h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .empty-state p {
+      font-size: 12px;
+    }
+
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -448,378 +898,451 @@
       width: 100%;
       max-width: 480px;
       height: var(--nav-height);
-      background: #fff;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      z-index: 100;
+      z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom);
     }
+
     .nav-btn {
-      background: none;
       border: none;
+      background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      color: var(--muted);
+      color: var(--text-muted);
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      transition: color 0.2s;
+      position: relative;
     }
-    .nav-btn svg { width: 22px; height: 22px; }
-    .nav-btn.active { color: var(--green); }
 
-    /* States & Modals */
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--muted);
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px dashed var(--border);
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.2s;
     }
-    .spinner {
-      width: 20px;
-      height: 20px;
-      border: 2.5px solid rgba(255,255,255,0.4);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: inline-block;
-    }
-    .spinner-dark { border-color: rgba(15,23,42,0.15); border-top-color: var(--green); }
-    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      background: var(--navy);
-      color: #fff;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 999;
-      transition: transform 0.25s ease;
-      max-width: 92vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .nav-btn.active {
+      color: var(--primary-dark);
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    .toast.success { background: var(--green-dark); }
-    .toast.error { background: var(--red); }
 
-    .modal-backdrop {
+    .nav-btn.active svg {
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 36px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* Congratulations Modal */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      display: flex;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 1000;
     }
-    .modal-box {
-      background: #fff;
-      border-radius: 24px;
-      padding: 28px 22px;
-      width: 100%;
-      max-width: 340px;
-      text-align: center;
-      animation: popIn 0.3s ease;
-    }
-    @keyframes popIn {
-      from { transform: scale(0.84); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .congrats-emoji { font-size: 56px; margin-bottom: 10px; }
-    .congrats-title { font-size: 22px; font-weight: 800; color: var(--navy); }
-    .congrats-sub { font-size: 15px; color: var(--green-dark); font-weight: 700; margin: 8px 0 20px; }
-    .screen-loader {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
+
+    .modal-overlay.show {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      z-index: 2000;
-      font-weight: 600;
-      font-size: 14px;
+      animation: fadeIn 0.2s ease;
     }
+
+    .congrats-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 28px 22px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .congrats-emoji {
+      font-size: 56px;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounce 0.8s ease infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+
+    .congrats-card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .congrats-reward {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin: 12px 0 18px;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div id="screenLoader" class="screen-loader">
-    <div class="brand-logo" style="width:52px;height:52px;font-size:22px;">E</div>
-    <div class="spinner spinner-dark" style="width:26px;height:26px;"></div>
-    <div>Loading EARNTASK...</div>
+  <!-- Loading Screen -->
+  <div id="loadingScreen">
+    <div class="brand-mark">E</div>
+    <div style="font-weight:800; font-size:20px; letter-spacing:-0.02em;">EARNTASK</div>
+    <div class="spinner"></div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
 
-  <div id="congratsModal" class="modal-backdrop hidden">
-    <div class="modal-box">
+  <!-- Congratulations Modal -->
+  <div id="congratsModal" class="modal-overlay">
+    <div class="congrats-card">
       <div class="congrats-emoji">🎉</div>
-      <div class="congrats-title">Congratulations! 🎉</div>
-      <div class="congrats-sub" id="congratsAmountText">You have earned NPR 0.50</div>
-      <button class="btn btn-primary" onclick="closeCongrats()">Awesome!</button>
+      <h3>Congratulations!</h3>
+      <p style="color:var(--text-muted); font-size:13px;">Task verified successfully. Your reward has been added to your balance.</p>
+      <div class="congrats-reward">+ NPR 0.50</div>
+      <button class="btn btn-primary btn-full" id="closeCongratsBtn">Awesome, Continue</button>
     </div>
   </div>
 
-  <div id="logoutModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="congrats-title" style="font-size:19px;">Log out of EARNTASK?</div>
-      <p style="font-size:13px;color:var(--muted);margin:10px 0 20px;">
-        Confirm logout. Your withdrawal history and balance remain saved in your account.
-      </p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <button class="btn btn-outline" onclick="closeLogoutModal()">Cancel</button>
-        <button class="btn btn-danger" id="confirmLogoutBtn">Logout</button>
-      </div>
-    </div>
-  </div>
+  <div class="app-shell">
 
-  <!-- AUTH VIEW -->
-  <div id="authView" class="auth-container hidden">
-    <div class="brand-header">
-      <div class="brand-logo">E</div>
-      <h1>EARNTASK</h1>
-      <p>Complete tasks &amp; earn NPR securely</p>
-    </div>
-
-    <div class="card">
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
-        <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register</button>
+    <!-- AUTH SCREEN -->
+    <section id="authScreen">
+      <div class="auth-header">
+        <div class="brand-mark">E</div>
+        <h1>EARNTASK</h1>
+        <p>Complete simple tasks & earn real NPR rewards</p>
       </div>
 
-      <div id="authAlert" class="auth-alert hidden"></div>
-
-      <!-- LOGIN -->
-      <form id="loginForm">
-        <div class="field">
-          <label for="loginPhone">Mobile Number</label>
-          <div class="phone-group">
-            <span class="phone-prefix">+977</span>
-            <input type="tel" id="loginPhone" maxlength="10" placeholder="98XXXXXXXX or 97XXXXXXXX" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <div class="password-wrap">
-            <input type="password" id="loginPassword" class="input" placeholder="Enter your password" required />
-            <button type="button" class="toggle-pass-btn" onclick="toggleVisibility('loginPassword', this)">SHOW</button>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">LOGIN</button>
-      </form>
-
-      <!-- REGISTER -->
-      <div id="registerFlow" class="hidden">
-        <div id="regStep1">
-          <span class="step-badge">Step 1 • Mobile OTP Verification</span>
-          <div class="field">
-            <label for="regPhone">Nepal Mobile Number (98 / 97)</label>
-            <div class="phone-group">
-              <span class="phone-prefix">+977</span>
-              <input type="tel" id="regPhone" maxlength="10" placeholder="98XXXXXXXX or 97XXXXXXXX" />
-            </div>
-          </div>
-          <div id="recaptcha-container" class="mb-12"></div>
-          <button type="button" class="btn btn-navy" id="sendOtpBtn">Send OTP</button>
-
-          <div id="otpSection" class="hidden mt-16">
-            <div class="field">
-              <label for="otpInput">6-Digit OTP</label>
-              <input type="text" id="otpInput" class="input" maxlength="6" placeholder="123456" inputmode="numeric" />
-            </div>
-            <button type="button" class="btn btn-primary" id="verifyOtpBtn">Verify OTP</button>
-          </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
         </div>
 
-        <div id="regStep2" class="hidden">
-          <span class="step-badge">Step 2 • Name &amp; Password</span>
-          <div class="field">
-            <label for="regName">Full Name</label>
-            <input type="text" id="regName" class="input" placeholder="Enter your name" minlength="2" maxlength="40" />
+        <!-- Login Form -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required />
           </div>
-          <div class="field">
-            <label for="regPassword">Password (separate from name)</label>
-            <div class="password-wrap">
-              <input type="password" id="regPassword" class="input" placeholder="Min 6 chars, letter + number" minlength="6" />
-              <button type="button" class="toggle-pass-btn" onclick="toggleVisibility('regPassword', this)">SHOW</button>
-            </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required />
           </div>
-          <button type="button" class="btn btn-primary" id="completeRegBtn">Create Account</button>
-        </div>
-      </div>
-    </div>
-    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;line-height:1.45;">
-      Device binding is validated server-side. Browser-only sessions cannot guarantee permanent hardware IDs across reinstalls or resets.
-    </p>
-  </div>
+          <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Login to EARNTASK</button>
+        </form>
 
-  <!-- MAIN APP -->
-  <div id="appView" class="app-shell hidden">
-    <div id="homeHeader" class="top-header">
-      <div class="share-bar">
-        <input type="text" id="appShareLinkInput" readonly value="Loading share link..." aria-label="App Share Link" />
-        <button class="share-copy-btn" onclick="copyShareLink()">Copy</button>
-      </div>
-      <div class="user-balance-row">
-        <div>
-          <div class="greeting-label">Logged in as</div>
-          <div class="greeting-name" id="headerUserName">User</div>
-        </div>
-        <div class="balance-pill">
-          <div class="balance-label">Available Balance</div>
-          <div class="balance-amount" id="headerBalance">NPR 0.00</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- HOME -->
-    <main id="tabHome" class="page-content">
-      <div class="section-title-row">
-        <h2 class="section-title">Tasks</h2>
-        <span class="reward-chip" id="taskRewardChip">NPR 0.50 / task</span>
-      </div>
-      <div id="taskList" class="task-list">
-        <div class="empty-state"><div class="spinner spinner-dark"></div><p>Loading tasks...</p></div>
-      </div>
-    </main>
-
-    <!-- PAYOUT -->
-    <main id="tabPayout" class="page-content hidden">
-      <h2 class="section-title mb-12">Payout</h2>
-      <div class="payout-hero">
-        <div class="payout-hero-grid">
-          <div>
-            <div class="payout-stat-label">Available Balance</div>
-            <div class="payout-stat-val" id="payoutBalance">NPR 0.00</div>
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden">
+          <div class="form-group">
+            <label class="form-label" for="regName">Full Name</label>
+            <input type="text" id="regName" class="form-control" placeholder="Enter your full name" required />
           </div>
-          <div>
-            <div class="payout-stat-label">Minimum Withdrawal</div>
-            <div class="payout-stat-val" id="payoutMinDisplay">NPR 1,000</div>
+          <div class="form-group">
+            <label class="form-label" for="regMobile">Mobile Number</label>
+            <input type="tel" id="regMobile" class="form-control" placeholder="98XXXXXXXX" required />
           </div>
-        </div>
-      </div>
-
-      <div class="card mb-16">
-        <div class="info-notice">
-          Your withdrawal will be processed within 12 hours. This is an expected processing period after review/approval, not a guaranteed payment time.
-        </div>
-        <form id="withdrawalForm">
-          <div class="field">
-            <label for="withdrawAmount">Withdrawal Amount (NPR)</label>
-            <input type="number" id="withdrawAmount" class="input" min="1000" step="0.01" placeholder="1000" required />
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" required />
           </div>
-          <div class="field">
-            <label for="paymentMethod">Payment Method</label>
-            <select id="paymentMethod" class="input" required onchange="toggleAccountFields()">
-              <option value="">Select payment method</option>
-              <option value="eSewa">eSewa</option>
-              <option value="Khalti">Khalti</option>
-              <option value="IME Pay">IME Pay</option>
-              <option value="Bank Transfer">Bank Transfer (Nepal Banks)</option>
-            </select>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Password</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Minimum 6 characters" minlength="6" required />
           </div>
-          <div id="walletFields" class="hidden">
-            <div class="field">
-              <label for="walletName">Account Holder Name</label>
-              <input type="text" id="walletName" class="input" placeholder="Full Name" />
-            </div>
-            <div class="field">
-              <label for="walletNumber">Wallet Number / ID</label>
-              <input type="text" id="walletNumber" class="input" placeholder="98XXXXXXXX" />
-            </div>
-          </div>
-          <div id="bankFields" class="hidden">
-            <div class="field">
-              <label for="bankHolderName">Account Holder Name</label>
-              <input type="text" id="bankHolderName" class="input" placeholder="Full Name" />
-            </div>
-            <div class="field">
-              <label for="bankName">Bank Name</label>
-              <input type="text" id="bankName" class="input" placeholder="e.g. Nabil Bank, NIC Asia, Global IME" />
-            </div>
-            <div class="field">
-              <label for="bankAccountNumber">Account Number</label>
-              <input type="text" id="bankAccountNumber" class="input" placeholder="Account Number" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary" id="submitWithdrawalBtn">Submit Withdrawal</button>
+          <button type="submit" class="btn btn-primary btn-full" id="registerBtn">Create Account</button>
         </form>
       </div>
+    </section>
 
-      <h3 class="section-title mb-12">Withdrawal History</h3>
-      <div id="withdrawalHistoryList">
-        <div class="empty-state"><p>No withdrawal requests yet.</p></div>
-      </div>
-    </main>
+    <!-- MAIN APP -->
+    <div id="mainApp">
 
-    <!-- ME -->
-    <main id="tabMe" class="page-content hidden">
-      <div class="card profile-hero">
-        <div class="profile-avatar" id="profileAvatar">U</div>
-        <div class="profile-name" id="profileName">User</div>
-        <div class="profile-phone" id="profilePhone">+977 ----------</div>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-box-val" id="profileTotalEarnings">NPR 0.00</div>
-          <div class="stat-box-label">Total Earnings</div>
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <div class="header-user" id="headerProfileTrigger" title="Go to profile">
+          <div class="avatar-sm" id="headerAvatar">U</div>
+          <div class="header-username" id="headerUserName">User</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-box-val" id="profileTotalTasks">0</div>
-          <div class="stat-box-label">Total Completed Tasks</div>
-        </div>
-      </div>
-      <div class="card mb-16">
-        <div class="info-row"><span class="info-key">Account ID</span><span class="info-val" id="profileUid">-</span></div>
-        <div class="info-row"><span class="info-key">Registration Date</span><span class="info-val" id="profileRegDate">-</span></div>
-        <div class="info-row"><span class="info-key">Device Model</span><span class="info-val" id="profileDevice">-</span></div>
-        <div class="info-row"><span class="info-key">Account Status</span><span class="info-val" id="profileStatus" style="color:var(--green-dark);">ACTIVE</span></div>
-      </div>
-      <button class="btn btn-danger" onclick="openLogoutModal()">Logout</button>
-    </main>
+        <div class="header-brand">EARNTASK</div>
+        <div class="header-balance" id="headerBalance">NPR 0.00</div>
+      </header>
 
-    <nav class="bottom-nav">
-      <button class="nav-btn active" id="navHome" onclick="switchTab('home')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>
-        HOME
-      </button>
-      <button class="nav-btn" id="navPayout" onclick="switchTab('payout')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-        PAYOUT
-      </button>
-      <button class="nav-btn" id="navMe" onclick="switchTab('me')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        ME
-      </button>
-    </nav>
+      <!-- HOME TAB -->
+      <main id="tab-home" class="tab-view active">
+
+        <!-- App Share Link -->
+        <div class="card share-card">
+          <div class="share-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            App Share Link
+          </div>
+          <div class="share-box">
+            <input type="text" id="appShareLinkInput" value="Loading share link..." readonly />
+            <button type="button" class="btn btn-primary btn-sm" id="copyShareLinkBtn">COPY</button>
+          </div>
+        </div>
+
+        <!-- Per Task Info -->
+        <div class="task-info-bar">
+          <div>
+            <div style="font-size:11px; opacity:0.9;">Task Reward</div>
+            <div class="rate">Per Task: NPR 0.50</div>
+          </div>
+          <div class="badge" id="completedCountBadge">0 Done</div>
+        </div>
+
+        <!-- Task Feed -->
+        <div class="feed-header">
+          <div class="feed-title">
+            <span class="live-dot"></span>
+            Live Task Feed
+          </div>
+          <span style="font-size:11px; color:var(--text-muted);" id="taskCountLabel">0 tasks</span>
+        </div>
+
+        <div class="task-feed" id="taskFeed">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <h4>No tasks yet</h4>
+            <p>New tasks published by Admin will appear here automatically.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAYOUT TAB -->
+      <main id="tab-payout" class="tab-view">
+        <div class="balance-hero">
+          <div class="label">Available Balance</div>
+          <div class="amount" id="payoutBalance">NPR 0.00</div>
+          <div class="meta">Minimum Withdrawal: NPR 1000</div>
+        </div>
+
+        <div class="notice-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>Your withdrawal will be processed within 12 hours after Admin verification.</div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px; font-weight:700; margin-bottom:14px;">Request Withdrawal</h3>
+          <form id="withdrawalForm">
+            <div class="form-group">
+              <label class="form-label" for="wdFullName">Full Name</label>
+              <input type="text" id="wdFullName" class="form-control" placeholder="Your full name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wdMobile">Mobile Number</label>
+              <input type="tel" id="wdMobile" class="form-control" placeholder="98XXXXXXXX" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wdAmount">Withdrawal Amount (NPR)</label>
+              <input type="number" id="wdAmount" class="form-control" placeholder="Minimum 1000" min="1000" step="0.01" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wdMethodType">Payment Method</label>
+              <select id="wdMethodType" class="form-control" required>
+                <option value="">-- Select Payment Method --</option>
+                <option value="BANK">Bank Transfer</option>
+                <option value="WALLET">Digital Wallet</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wdProvider">Bank or Wallet Name</label>
+              <select id="wdProvider" class="form-control" required>
+                <option value="">-- Select Bank or Wallet --</option>
+                <optgroup label="Nepal Banks">
+                  <option value="Nepal Bank Limited">Nepal Bank Limited</option>
+                  <option value="Rastriya Banijya Bank">Rastriya Banijya Bank</option>
+                  <option value="Agricultural Development Bank">Agricultural Development Bank</option>
+                  <option value="Nabil Bank">Nabil Bank</option>
+                  <option value="Global IME Bank">Global IME Bank</option>
+                  <option value="NIC ASIA Bank">NIC ASIA Bank</option>
+                  <option value="NMB Bank">NMB Bank</option>
+                  <option value="Himalayan Bank">Himalayan Bank</option>
+                  <option value="Siddhartha Bank">Siddhartha Bank</option>
+                  <option value="Prabhu Bank">Prabhu Bank</option>
+                  <option value="Other Nepal Bank">Other Nepal Bank</option>
+                </optgroup>
+                <optgroup label="Digital Wallets">
+                  <option value="eSewa">eSewa</option>
+                  <option value="Khalti">Khalti</option>
+                  <option value="IME Pay">IME Pay</option>
+                  <option value="Other Supported Wallet">Other Supported Wallet</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wdAccountNumber">Account / Wallet Number</label>
+              <input type="text" id="wdAccountNumber" class="form-control" placeholder="Enter account or wallet ID" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wdAccountHolder">Account Holder Name</label>
+              <input type="text" id="wdAccountHolder" class="form-control" placeholder="Name as registered on account" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="wdSubmitBtn">Submit Withdrawal Request</button>
+          </form>
+        </div>
+
+        <div class="section-title">
+          <span>Withdrawal History</span>
+          <span style="font-size:11px; color:var(--text-muted);" id="historyCount">0 records</span>
+        </div>
+        <div id="withdrawalHistory">
+          <div class="card empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <h4>No withdrawal history</h4>
+            <p>Your payout requests will appear here.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- ME TAB -->
+      <main id="tab-me" class="tab-view">
+        <div class="profile-hero">
+          <div class="avatar-lg" id="profileAvatar">U</div>
+          <div class="profile-name" id="profileNameTop">Loading...</div>
+          <div class="profile-uid" id="profileUidTop">UID: —</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statTasks">0</div>
+            <div class="stat-label">Tasks Done</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statEarned">NPR 0.00</div>
+            <div class="stat-label">Total Earned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statBalance">NPR 0.00</div>
+            <div class="stat-label">Balance</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="info-row">
+            <span class="info-label">Full Name</span>
+            <span class="info-val" id="meFullName">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Mobile Number</span>
+            <span class="info-val" id="meMobile">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-val" id="meEmail">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">User ID</span>
+            <span class="info-val" id="meUid" style="font-family:monospace; font-size:11px;">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Registered On</span>
+            <span class="info-val" id="meCreatedAt">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Total Tasks Completed</span>
+            <span class="info-val" id="meTasksCompleted">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Total Earnings</span>
+            <span class="info-val" id="meTotalEarned">NPR 0.00</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Current Balance</span>
+            <span class="info-val" id="meCurrentBalance">NPR 0.00</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-danger btn-full" id="logoutBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </main>
+
+      <!-- BOTTOM NAVIGATION -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" data-tab="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          HOME
+        </button>
+        <button type="button" class="nav-btn" data-tab="payout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          PAYOUT
+        </button>
+        <button type="button" class="nav-btn" data-tab="me">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          ME
+        </button>
+      </nav>
+    </div>
   </div>
 
+  <!-- Firebase Modular SDK -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      getAuth, onAuthStateChanged, RecaptchaVerifier,
-      signInWithPhoneNumber, signInWithCustomToken, signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
-      getFirestore, doc, collection, query, where, orderBy, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+      getFirestore,
+      doc,
+      setDoc,
+      collection,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import {
+      getFunctions,
+      httpsCallable
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
 
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = {
       apiKey: "AIzaSyCTYTdkeu6e7kr4ubCM_1uO0utsE3nP2zI",
       authDomain: "earntask-20045.firebaseapp.com",
@@ -830,441 +1353,612 @@
       measurementId: "G-TRE5CKNG9L"
     };
 
-    // Optional: set your reCAPTCHA v3 site key once enabled in Firebase App Check
-    const APP_CHECK_SITE_KEY = "";
-
     const app = initializeApp(firebaseConfig);
-    if (APP_CHECK_SITE_KEY) {
-      initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(APP_CHECK_SITE_KEY),
-        isTokenAutoRefreshEnabled: true
-      });
-    }
-
     const auth = getAuth(app);
     const db = getFirestore(app);
     const functions = getFunctions(app);
 
-    const registerUserFn = httpsCallable(functions, "registerUser");
-    const loginWithPhonePasswordFn = httpsCallable(functions, "loginWithPhonePassword");
+    // Server-side trusted Cloud Functions
     const verifyTaskCodeFn = httpsCallable(functions, "verifyTaskCode");
     const requestWithdrawalFn = httpsCallable(functions, "requestWithdrawal");
 
-    let userData = null;
-    let appSettings = { appShareLink: "", minimumWithdrawal: 1000, taskReward: 0.50 };
+    // App State
+    let currentUser = null;
+    let userProfile = null;
     let tasksList = [];
     let completedTaskIds = new Set();
-    let confirmationResult = null;
-    let recaptchaVerifier = null;
     let unsubscribers = [];
 
-    function getDeviceInfo() {
-      let deviceId = null;
-      const deviceModel = navigator.userAgent.match(/\(([^)]+)\)/)?.[1]?.split(";")[1]?.trim() || "Web Browser";
-      try {
-        if (window.AndroidBridge && typeof window.AndroidBridge.getAttestedDeviceId === "function") {
-          deviceId = window.AndroidBridge.getAttestedDeviceId();
-        }
-      } catch (_) {}
-      if (!deviceId) {
-        deviceId = localStorage.getItem("earntask_device_id");
-        if (!deviceId) {
-          deviceId = (crypto.randomUUID ? crypto.randomUUID() : "web-" + Date.now() + "-" + Math.random().toString(36).slice(2));
-          localStorage.setItem("earntask_device_id", deviceId);
-        }
-      }
-      return { deviceId, deviceModel: deviceModel.slice(0, 60) };
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+
+    function formatNPR(val) {
+      const num = Number(val || 0);
+      return `NPR ${num.toFixed(2)}`;
     }
 
-    function normalizeNepalPhone(raw) {
-      const digits = (raw || "").replace(/\D/g, "");
-      return /^(98|97)\d{8}$/.test(digits) ? "+977" + digits : null;
+    function escapeHtml(str = "") {
+      const div = document.createElement("div");
+      div.textContent = String(str);
+      return div.innerHTML;
     }
 
-    function formatNPR(num) {
-      return "NPR " + Number(num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function maskAccount(num = "") {
+      const s = String(num).trim();
+      if (s.length <= 4) return s;
+      return "•".repeat(Math.max(0, s.length - 4)) + s.slice(-4);
     }
 
-    function formatNepalDateTime(ts) {
-      if (!ts) return "-";
+    function formatDateTime(ts) {
+      if (!ts) return "Just now";
       const d = ts.toDate ? ts.toDate() : new Date(ts);
-      return d.toLocaleString("en-NP", {
-        timeZone: "Asia/Kathmandu",
-        year: "numeric", month: "short", day: "numeric",
-        hour: "2-digit", minute: "2-digit", hour12: true
+      if (isNaN(d.getTime())) return "—";
+      return d.toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
       });
     }
 
-    let toastTimer = null;
-    window.showToast = (msg, type = "") => {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.className = "toast show " + type;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-    };
-
-    window.toggleVisibility = (inputId, btn) => {
-      const input = document.getElementById(inputId);
-      const isPass = input.type === "password";
-      input.type = isPass ? "text" : "password";
-      btn.textContent = isPass ? "HIDE" : "SHOW";
-    };
-
-    function showAuthAlert(msg, type = "error") {
-      const el = document.getElementById("authAlert");
-      el.textContent = msg;
-      el.className = "auth-alert " + type;
-    }
-    function hideAuthAlert() { document.getElementById("authAlert").className = "auth-alert hidden"; }
-
-    window.switchAuthTab = (tab) => {
-      hideAuthAlert();
-      const isLogin = tab === "login";
-      document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
-      document.getElementById("tabRegisterBtn").classList.toggle("active", !isLogin);
-      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerFlow").classList.toggle("hidden", isLogin);
-    };
-
-    window.switchTab = (tab) => {
-      ["home", "payout", "me"].forEach((t) => {
-        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
-        document.getElementById("nav" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+    function formatDateOnly(ts) {
+      if (!ts) return "—";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      if (isNaN(d.getTime())) return "—";
+      return d.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
       });
-      document.getElementById("homeHeader").classList.toggle("hidden", tab !== "home");
-      localStorage.setItem("earntask_last_tab", tab);
-    };
+    }
 
-    window.copyShareLink = async () => {
-      const link = document.getElementById("appShareLinkInput").value;
-      if (!link || link === "Loading share link...") return;
-      try { await navigator.clipboard.writeText(link); }
-      catch {
-        const input = document.getElementById("appShareLinkInput");
-        input.select();
-        document.execCommand("copy");
-      }
-      showToast("Link Copied Successfully", "success");
-    };
+    function showToast(message, type = "info") {
+      const container = $("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
 
-    window.closeCongrats = () => document.getElementById("congratsModal").classList.add("hidden");
-    window.openLogoutModal = () => document.getElementById("logoutModal").classList.remove("hidden");
-    window.closeLogoutModal = () => document.getElementById("logoutModal").classList.add("hidden");
-
-    document.getElementById("confirmLogoutBtn").addEventListener("click", async () => {
-      closeLogoutModal();
-      clearListeners();
-      await signOut(auth);
-      showToast("Logged out");
-    });
-
-    window.toggleAccountFields = () => {
-      const method = document.getElementById("paymentMethod").value;
-      document.getElementById("bankFields").classList.toggle("hidden", method !== "Bank Transfer");
-      document.getElementById("walletFields").classList.toggle("hidden", !["eSewa", "Khalti", "IME Pay"].includes(method));
-    };
-
-    // Registration Step 1: OTP
-    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
-      hideAuthAlert();
-      const phone = normalizeNepalPhone(document.getElementById("regPhone").value);
-      if (!phone) return showAuthAlert("Enter a valid 10-digit Nepal number starting with 98 or 97.");
-      const btn = document.getElementById("sendOtpBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Sending...';
+    async function copyToClipboard(text, successMsg = "Copied to clipboard") {
       try {
-        if (!recaptchaVerifier) {
-          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
-        }
-        confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-        document.getElementById("otpSection").classList.remove("hidden");
-        showAuthAlert("OTP sent to " + phone, "success");
-      } catch (err) {
-        showAuthAlert(err.message || "Failed to send OTP.");
-        if (recaptchaVerifier) { recaptchaVerifier.clear(); recaptchaVerifier = null; }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send OTP";
-      }
-    });
-
-    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-      hideAuthAlert();
-      const otp = document.getElementById("otpInput").value.trim();
-      if (!/^\d{6}$/.test(otp)) return showAuthAlert("Enter the 6-digit OTP.");
-      const btn = document.getElementById("verifyOtpBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Verifying...';
-      try {
-        await confirmationResult.confirm(otp);
-        document.getElementById("regStep1").classList.add("hidden");
-        document.getElementById("regStep2").classList.remove("hidden");
-        showAuthAlert("OTP verified. Enter your Name and Password.", "success");
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg, "success");
       } catch {
-        showAuthAlert("Invalid OTP code.");
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(successMsg, "success");
+      }
+    }
+
+    function cleanupListeners() {
+      unsubscribers.forEach((u) => {
+        try { u(); } catch {}
+      });
+      unsubscribers = [];
+    }
+
+    // Tab Switching
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-view").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((btn) => btn.classList.remove("active"));
+      $(`tab-${tabName}`)?.classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`)?.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    $("headerProfileTrigger").addEventListener("click", () => switchTab("me"));
+
+    // Auth Tabs
+    document.querySelectorAll(".auth-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".auth-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const mode = tab.dataset.authTab;
+        $("loginForm").classList.toggle("hidden", mode !== "login");
+        $("registerForm").classList.toggle("hidden", mode !== "register");
+      });
+    });
+
+    // Congrats Modal
+    $("closeCongratsBtn").addEventListener("click", () => {
+      $("congratsModal").classList.remove("show");
+    });
+    $("congratsModal").addEventListener("click", (e) => {
+      if (e.target === $("congratsModal")) $("congratsModal").classList.remove("show");
+    });
+
+    // Copy App Share Link
+    $("copyShareLinkBtn").addEventListener("click", () => {
+      const link = $("appShareLinkInput").value.trim();
+      if (!link || link === "Loading share link..." || link === "No link published yet") {
+        showToast("Share link is not available yet.", "warning");
+        return;
+      }
+      copyToClipboard(link, "Link Copied Successfully");
+    });
+
+    // Persistence
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    // Login
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+      const btn = $("loginBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-sm"></span> Logging in...`;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast("Welcome back to EARNTASK!", "success");
+      } catch (err) {
+        let msg = "Login failed. Please check your credentials.";
+        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+          msg = "Invalid email or password.";
+        } else if (err.code === "auth/network-request-failed") {
+          msg = "Network error. Check your internet connection.";
+        }
+        showToast(msg, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Verify OTP";
+        btn.textContent = "Login to EARNTASK";
       }
     });
 
-    // Registration Step 2: Name + Password (never equal)
-    document.getElementById("completeRegBtn").addEventListener("click", async () => {
-      hideAuthAlert();
-      const name = document.getElementById("regName").value.trim();
-      const password = document.getElementById("regPassword").value;
-      if (name.length < 2) return showAuthAlert("Name must be at least 2 characters.");
-      if (!/^(?=.*[A-Za-z])(?=.*\d).{6,}$/.test(password)) {
-        return showAuthAlert("Password must be at least 6 characters and include letters and numbers.");
+    // Register
+    $("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = $("regName").value.trim();
+      const mobile = $("regMobile").value.trim();
+      const email = $("regEmail").value.trim();
+      const password = $("regPassword").value;
+
+      if (fullName.length < 2) {
+        showToast("Please enter your valid full name.", "error");
+        return;
       }
-      if (name.toLowerCase() === password.toLowerCase()) {
-        return showAuthAlert("Password must be different from your name.");
+      if (!/^\d{10}$/.test(mobile.replace(/\D/g, ""))) {
+        showToast("Please enter a valid 10-digit mobile number.", "error");
+        return;
       }
-      const btn = document.getElementById("completeRegBtn");
+
+      const btn = $("registerBtn");
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Creating...';
+      btn.innerHTML = `<span class="spinner-sm"></span> Creating account...`;
+
       try {
-        const device = getDeviceInfo();
-        await registerUserFn({ name, password, deviceId: device.deviceId, deviceModel: device.deviceModel });
-        showToast("Account created!", "success");
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+        await setDoc(doc(db, "users", uid), {
+          uid,
+          fullName,
+          mobile,
+          email,
+          balance: 0,
+          totalEarned: 0,
+          totalTasksCompleted: 0,
+          createdAt: serverTimestamp()
+        });
+        showToast("Account created successfully!", "success");
       } catch (err) {
-        showAuthAlert(err.message || "Registration failed.");
+        let msg = "Registration failed. Please try again.";
+        if (err.code === "auth/email-already-in-use") {
+          msg = "This email is already registered.";
+        } else if (err.code === "auth/weak-password") {
+          msg = "Password should be at least 6 characters.";
+        } else if (err.code === "auth/network-request-failed") {
+          msg = "Network error. Check your internet connection.";
+        }
+        showToast(msg, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Create Account";
       }
     });
 
-    // Login
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      hideAuthAlert();
-      const phone = normalizeNepalPhone(document.getElementById("loginPhone").value);
-      const password = document.getElementById("loginPassword").value;
-      if (!phone || !password) return showAuthAlert("Enter your mobile number and password.");
-      const btn = document.getElementById("loginSubmitBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Logging in...';
+    // Logout
+    $("logoutBtn").addEventListener("click", async () => {
       try {
-        const res = await loginWithPhonePasswordFn({ phone, password });
-        await signInWithCustomToken(auth, res.data.customToken);
-        showToast("Welcome back!", "success");
-      } catch (err) {
-        showAuthAlert(err.message || "Incorrect mobile number or password.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "LOGIN";
+        cleanupListeners();
+        await signOut(auth);
+        showToast("Logged out successfully.", "success");
+      } catch {
+        showToast("Could not logout. Please try again.", "error");
       }
     });
 
-    function clearListeners() {
-      unsubscribers.forEach((u) => u && u());
-      unsubscribers = [];
+    // Render User Profile across UI
+    function renderUserProfile(data) {
+      if (!data) return;
+      userProfile = data;
+      const name = data.fullName || "User";
+      const initial = name.charAt(0).toUpperCase();
+      const bal = Number(data.balance || 0);
+      const earned = Number(data.totalEarned || 0);
+      const done = Number(data.totalTasksCompleted || 0);
+
+      // Header
+      $("headerAvatar").textContent = initial;
+      $("headerUserName").textContent = name;
+      $("headerBalance").textContent = formatNPR(bal);
+
+      // Home
+      $("completedCountBadge").textContent = `${done} Done`;
+
+      // Payout
+      $("payoutBalance").textContent = formatNPR(bal);
+      if (!$("wdFullName").value) $("wdFullName").value = name;
+      if (!$("wdMobile").value && data.mobile) $("wdMobile").value = data.mobile;
+
+      // Me Tab
+      $("profileAvatar").textContent = initial;
+      $("profileNameTop").textContent = name;
+      $("profileUidTop").textContent = `UID: ${data.uid || currentUser?.uid || "—"}`;
+      $("statTasks").textContent = done;
+      $("statEarned").textContent = formatNPR(earned);
+      $("statBalance").textContent = formatNPR(bal);
+
+      $("meFullName").textContent = name;
+      $("meMobile").textContent = data.mobile || "—";
+      $("meEmail").textContent = data.email || currentUser?.email || "—";
+      $("meUid").textContent = data.uid || currentUser?.uid || "—";
+      $("meCreatedAt").textContent = formatDateOnly(data.createdAt);
+      $("meTasksCompleted").textContent = done;
+      $("meTotalEarned").textContent = formatNPR(earned);
+      $("meCurrentBalance").textContent = formatNPR(bal);
     }
 
-    function startListeners(uid) {
-      clearListeners();
-
-      unsubscribers.push(onSnapshot(doc(db, "settings", "app"), (snap) => {
-        if (!snap.exists()) return;
-        appSettings = { ...appSettings, ...snap.data() };
-        document.getElementById("appShareLinkInput").value = appSettings.appShareLink || "No link set yet";
-        document.getElementById("payoutMinDisplay").textContent = "NPR " + Number(appSettings.minimumWithdrawal || 1000).toLocaleString("en-IN");
-        document.getElementById("taskRewardChip").textContent = formatNPR(appSettings.taskReward ?? 0.5) + " / task";
-      }));
-
-      unsubscribers.push(onSnapshot(doc(db, "users", uid), (snap) => {
-        if (!snap.exists()) return;
-        userData = snap.data();
-        const name = userData.name || "User";
-        document.getElementById("headerUserName").textContent = name;
-        document.getElementById("headerBalance").textContent = formatNPR(userData.balance);
-        document.getElementById("payoutBalance").textContent = formatNPR(userData.balance);
-        document.getElementById("profileAvatar").textContent = name.charAt(0).toUpperCase();
-        document.getElementById("profileName").textContent = name;
-        document.getElementById("profilePhone").textContent = userData.phone || "-";
-        document.getElementById("profileTotalEarnings").textContent = formatNPR(userData.totalEarnings);
-        document.getElementById("profileTotalTasks").textContent = String(userData.totalCompletedTasks || 0);
-        document.getElementById("profileUid").textContent = uid;
-        document.getElementById("profileRegDate").textContent = formatNepalDateTime(userData.registrationDate);
-        document.getElementById("profileDevice").textContent = userData.deviceInformation?.model || "Web/Android Device";
-        document.getElementById("profileStatus").textContent = (userData.accountStatus || "active").toUpperCase();
-      }));
-
-      unsubscribers.push(onSnapshot(
-        query(collection(db, "completedTasks"), where("userId", "==", uid)),
-        (snap) => {
-          completedTaskIds = new Set(snap.docs.map((d) => d.data().taskId));
-          renderTasks();
-        }
-      ));
-
-      unsubscribers.push(onSnapshot(
-        query(collection(db, "tasks"), where("status", "==", "active"), orderBy("createdAt", "asc")),
-        (snap) => {
-          tasksList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderTasks();
-        },
-        () => {
-          document.getElementById("taskList").innerHTML = '<div class="empty-state"><p>Unable to load tasks.</p></div>';
-        }
-      ));
-
-      unsubscribers.push(onSnapshot(
-        query(collection(db, "withdrawals"), where("userId", "==", uid), orderBy("requestedAt", "desc")),
-        (snap) => {
-          const list = document.getElementById("withdrawalHistoryList");
-          if (snap.empty) {
-            list.innerHTML = '<div class="empty-state"><p>No withdrawal requests yet.</p></div>';
-            return;
-          }
-          list.innerHTML = snap.docs.map((d) => {
-            const w = d.data();
-            const status = w.status || "PENDING";
-            return `
-              <div class="history-item">
-                <div>
-                  <div class="history-amount">${formatNPR(w.amount)}</div>
-                  <div class="history-meta">${w.paymentMethod || "-"} • ${formatNepalDateTime(w.requestedAt)}</div>
-                </div>
-                <span class="status-badge status-${status}">${status}</span>
-              </div>
-            `;
-          }).join("");
-        }
-      ));
-    }
-
+    // Render Tasks Feed
     function renderTasks() {
-      const container = document.getElementById("taskList");
+      const feed = $("taskFeed");
+      $("taskCountLabel").textContent = `${tasksList.length} ${tasksList.length === 1 ? "task" : "tasks"}`;
+
       if (!tasksList.length) {
-        container.innerHTML = '<div class="empty-state"><strong>No active tasks</strong><p>Tasks added by Admin appear here automatically.</p></div>';
+        feed.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <h4>No tasks yet</h4>
+            <p>New tasks published by Admin will appear here automatically.</p>
+          </div>`;
         return;
       }
-      container.innerHTML = tasksList.map((task, idx) => {
+
+      const wasAtBottom = feed.scrollHeight - feed.scrollTop <= feed.clientHeight + 80;
+
+      feed.innerHTML = tasksList.map((task, idx) => {
         const isDone = completedTaskIds.has(task.id);
-        const reward = formatNPR(task.reward ?? appSettings.taskReward ?? 0.5);
-        const safeUrl = String(task.videoDownloadLink || "").replace(/"/g, "&quot;");
+        const taskNum = String(idx + 1).padStart(3, "0");
+        const title = task.title ? escapeHtml(task.title) : `TASK ${taskNum}`;
+        const url = task.downloadUrl || "";
+        const safeUrl = escapeHtml(url);
+
         return `
-          <div class="task-card ${isDone ? "completed" : ""}">
-            <div class="task-card-header">
-              <span class="task-num">Task #${idx + 1}</span>
-              <span class="task-reward-badge">${isDone ? "Completed" : reward}</span>
+          <div class="task-bubble ${isDone ? "completed" : ""}" data-task-id="${escapeHtml(task.id)}">
+            <div class="task-top">
+              <div class="task-code-label">${title}</div>
+              ${
+                isDone
+                  ? `<span class="task-status-done">✓ Completed</span>`
+                  : `<span class="task-reward-pill">+ NPR 0.50</span>`
+              }
             </div>
+            ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ""}
             <div class="task-link-box">
-              <div class="task-link-text">${safeUrl}</div>
-              <div class="task-link-actions">
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="text-decoration:none;">OPEN</a>
-                <button type="button" class="btn btn-navy btn-sm" onclick="copyTaskLink('${safeUrl}')">COPY</button>
-              </div>
+              <div class="task-link-label">Video Download Link:</div>
+              <div>${safeUrl || "No link provided"}</div>
             </div>
-            ${isDone
-              ? `<div class="completed-banner">✅ Completed • ${reward} credited</div>`
-              : `
-                <div class="task-code-row">
-                  <input type="text" class="input" id="code-${task.id}" placeholder="Enter Video Code" />
-                  <button type="button" class="btn btn-primary" id="submit-${task.id}" onclick="submitTaskCode('${task.id}')">SUBMIT</button>
-                </div>
-                <div class="task-feedback hidden" id="fb-${task.id}"></div>
-              `
-            }
+            <div class="task-actions">
+              <button type="button" class="btn btn-outline btn-sm btn-open-link" data-url="${safeUrl}">
+                OPEN
+              </button>
+              <button type="button" class="btn btn-soft btn-sm btn-copy-link" data-url="${safeUrl}">
+                COPY
+              </button>
+            </div>
+            <div class="code-submit-row">
+              <input
+                type="text"
+                class="form-control task-code-input"
+                placeholder="${isDone ? "Task completed" : "Enter video code"}"
+                ${isDone ? "disabled" : ""}
+              />
+              <button
+                type="button"
+                class="btn btn-primary btn-sm btn-submit-code"
+                data-task-id="${escapeHtml(task.id)}"
+                ${isDone ? "disabled" : ""}
+              >
+                ${isDone ? "DONE" : "SUBMIT"}
+              </button>
+            </div>
+            <div class="task-error-msg"></div>
+            <div class="task-time">${formatDateTime(task.createdAt)}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Bind task buttons
+      feed.querySelectorAll(".btn-open-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = btn.dataset.url;
+          if (!url) {
+            showToast("No download link available for this task.", "warning");
+            return;
+          }
+          window.open(url, "_blank", "noopener,noreferrer");
+        });
+      });
+
+      feed.querySelectorAll(".btn-copy-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = btn.dataset.url;
+          if (!url) {
+            showToast("No download link to copy.", "warning");
+            return;
+          }
+          copyToClipboard(url, "Video Download Link Copied");
+        });
+      });
+
+      feed.querySelectorAll(".btn-submit-code").forEach((btn) => {
+        btn.addEventListener("click", () => handleTaskSubmit(btn));
+      });
+
+      if (wasAtBottom) {
+        feed.scrollTop = feed.scrollHeight;
+      }
+    }
+
+    async function handleTaskSubmit(btn) {
+      const taskId = btn.dataset.taskId;
+      if (completedTaskIds.has(taskId)) {
+        showToast("You have already completed this task.", "warning");
+        return;
+      }
+
+      const card = btn.closest(".task-bubble");
+      const input = card.querySelector(".task-code-input");
+      const errBox = card.querySelector(".task-error-msg");
+      const submittedCode = input.value.trim();
+
+      errBox.style.display = "none";
+      if (!submittedCode) {
+        errBox.textContent = "Please enter the video code.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-sm"></span>`;
+
+      try {
+        const res = await verifyTaskCodeFn({ taskId, code: submittedCode });
+        const result = res.data || {};
+        if (result.success) {
+          completedTaskIds.add(taskId);
+          renderTasks();
+          $("congratsModal").classList.add("show");
+        } else {
+          errBox.textContent = result.message || "Incorrect Video Code. Please Try Again.";
+          errBox.style.display = "block";
+          showToast(result.message || "Incorrect Video Code. Please Try Again.", "error");
+        }
+      } catch (err) {
+        const msg = err?.message?.includes("not-found") || err?.code === "functions/not-found"
+          ? "Verification service (Cloud Function) is not deployed yet."
+          : (err?.message || "Could not verify code. Please try again.");
+        errBox.textContent = msg;
+        errBox.style.display = "block";
+        showToast(msg, "error");
+      } finally {
+        if (!completedTaskIds.has(taskId)) {
+          btn.disabled = false;
+          btn.textContent = "SUBMIT";
+        }
+      }
+    }
+
+    // Withdrawal Form Submit
+    $("withdrawalForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = Number($("wdAmount").value);
+      const balance = Number(userProfile?.balance || 0);
+      const fullName = $("wdFullName").value.trim();
+      const mobile = $("wdMobile").value.trim();
+      const methodType = $("wdMethodType").value;
+      const provider = $("wdProvider").value;
+      const accountNumber = $("wdAccountNumber").value.trim();
+      const accountHolder = $("wdAccountHolder").value.trim();
+
+      if (isNaN(amount) || amount < 1000) {
+        showToast("Minimum withdrawal amount is NPR 1000.", "error");
+        return;
+      }
+      if (amount > balance) {
+        showToast("Insufficient balance for this withdrawal.", "error");
+        return;
+      }
+      if (!methodType || !provider || !accountNumber || !accountHolder) {
+        showToast("Please complete all payment details.", "error");
+        return;
+      }
+
+      const btn = $("wdSubmitBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-sm"></span> Submitting...`;
+
+      try {
+        const res = await requestWithdrawalFn({
+          fullName,
+          mobile,
+          amount,
+          paymentMethod: `${provider} (${methodType})`,
+          provider,
+          methodType,
+          accountNumber,
+          accountName: accountHolder
+        });
+        const data = res.data || {};
+        if (data.success) {
+          showToast("Your withdrawal will be processed within 12 hours.", "success");
+          $("wdAmount").value = "";
+          $("wdAccountNumber").value = "";
+        } else {
+          showToast(data.message || "Withdrawal request could not be submitted.", "error");
+        }
+      } catch (err) {
+        const msg = err?.message?.includes("not-found") || err?.code === "functions/not-found"
+          ? "Withdrawal service (Cloud Function) is not deployed yet."
+          : (err?.message || "Failed to submit withdrawal request.");
+        showToast(msg, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Withdrawal Request";
+      }
+    });
+
+    // Render Withdrawal History
+    function renderWithdrawalHistory(items) {
+      const container = $("withdrawalHistory");
+      $("historyCount").textContent = `${items.length} ${items.length === 1 ? "record" : "records"}`;
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <h4>No withdrawal history</h4>
+            <p>Your payout requests will appear here.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((w) => {
+        const status = (w.status || "PENDING").toUpperCase();
+        return `
+          <div class="history-item">
+            <div class="history-top">
+              <div class="history-amount">${formatNPR(w.amount)}</div>
+              <span class="status-pill status-${status}">${status}</span>
+            </div>
+            <div class="history-meta">
+              <div><strong>Method:</strong> ${escapeHtml(w.paymentMethod || "—")}</div>
+              <div><strong>Account:</strong> ${escapeHtml(w.accountName || "")} (${escapeHtml(maskAccount(w.accountNumber))})</div>
+              <div><strong>Requested:</strong> ${formatDateTime(w.requestedAt)}</div>
+            </div>
           </div>
         `;
       }).join("");
     }
 
-    window.copyTaskLink = async (url) => {
-      try { await navigator.clipboard.writeText(url); } catch {}
-      showToast("Link Copied Successfully", "success");
-    };
+    // Start Real-Time Firestore Listeners
+    function startListeners(uid) {
+      cleanupListeners();
 
-    window.submitTaskCode = async (taskId) => {
-      const input = document.getElementById("code-" + taskId);
-      const btn = document.getElementById("submit-" + taskId);
-      const fb = document.getElementById("fb-" + taskId);
-      const code = (input?.value || "").trim();
-      if (!code) {
-        fb.textContent = "Please enter the video code.";
-        fb.className = "task-feedback err";
-        return;
-      }
-      fb.className = "task-feedback hidden";
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>';
-      try {
-        const res = await verifyTaskCodeFn({ taskId, code });
-        document.getElementById("congratsAmountText").textContent = "You have earned " + formatNPR(res.data?.reward ?? 0.5);
-        document.getElementById("congratsModal").classList.remove("hidden");
-        input.value = "";
-      } catch (err) {
-        fb.textContent = err.message || "Incorrect Video Code. Please Try Again.";
-        fb.className = "task-feedback err";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "SUBMIT";
-      }
-    };
+      // 1. User profile listener
+      unsubscribers.push(
+        onSnapshot(doc(db, "users", uid), (snap) => {
+          if (snap.exists()) {
+            renderUserProfile(snap.data());
+          }
+        }, (err) => {
+          console.error("User listener error:", err);
+        })
+      );
 
-    document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const amount = Number(document.getElementById("withdrawAmount").value);
-      const paymentMethod = document.getElementById("paymentMethod").value;
-      const minW = Number(appSettings.minimumWithdrawal || 1000);
-      const balance = Number(userData?.balance || 0);
-      if (amount < minW) return showToast("Minimum withdrawal is NPR " + minW, "error");
-      if (amount > balance) return showToast("Insufficient available balance.", "error");
-      if (!paymentMethod) return showToast("Select a payment method.", "error");
+      // 2. App Share Link listener (settings/app)
+      unsubscribers.push(
+        onSnapshot(doc(db, "settings", "app"), (snap) => {
+          if (snap.exists() && snap.data().appShareLink) {
+            $("appShareLinkInput").value = snap.data().appShareLink;
+          } else {
+            $("appShareLinkInput").value = "No link published yet";
+          }
+        }, () => {
+          $("appShareLinkInput").value = "No link published yet";
+        })
+      );
 
-      let accountDetails = {};
-      if (paymentMethod === "Bank Transfer") {
-        accountDetails = {
-          accountHolderName: document.getElementById("bankHolderName").value.trim(),
-          bankName: document.getElementById("bankName").value.trim(),
-          accountNumber: document.getElementById("bankAccountNumber").value.trim()
-        };
-        if (!accountDetails.accountHolderName || !accountDetails.bankName || !accountDetails.accountNumber) {
-          return showToast("Fill all bank transfer details.", "error");
-        }
-      } else {
-        accountDetails = {
-          accountHolderName: document.getElementById("walletName").value.trim(),
-          walletNumber: document.getElementById("walletNumber").value.trim()
-        };
-        if (!accountDetails.accountHolderName || !accountDetails.walletNumber) {
-          return showToast("Fill all wallet details.", "error");
-        }
-      }
+      // 3. Real-time published tasks (oldest first, newest at bottom)
+      const tasksQuery = query(
+        collection(db, "tasks"),
+        where("published", "==", true),
+        orderBy("createdAt", "asc")
+      );
+      unsubscribers.push(
+        onSnapshot(tasksQuery, (snapshot) => {
+          tasksList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderTasks();
+        }, (err) => {
+          console.error("Tasks listener error:", err);
+          showToast("Unable to load tasks. Check Firestore rules/indexes.", "warning");
+        })
+      );
 
-      const btn = document.getElementById("submitWithdrawalBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Submitting...';
-      try {
-        await requestWithdrawalFn({ amount, paymentMethod, accountDetails });
-        document.getElementById("withdrawalForm").reset();
-        toggleAccountFields();
-        showToast("Withdrawal requested. Processed within 12 hours.", "success");
-      } catch (err) {
-        showToast(err.message || "Withdrawal failed.", "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Submit Withdrawal";
-      }
-    });
+      // 4. User's completed tasks
+      const completionsQuery = query(
+        collection(db, "taskCompletions"),
+        where("uid", "==", uid)
+      );
+      unsubscribers.push(
+        onSnapshot(completionsQuery, (snapshot) => {
+          completedTaskIds = new Set(snapshot.docs.map((d) => d.data().taskId));
+          renderTasks();
+        }, (err) => {
+          console.error("Completions listener error:", err);
+        })
+      );
 
+      // 5. Withdrawal history
+      const withdrawalsQuery = query(
+        collection(db, "withdrawals"),
+        where("uid", "==", uid),
+        orderBy("requestedAt", "desc")
+      );
+      unsubscribers.push(
+        onSnapshot(withdrawalsQuery, (snapshot) => {
+          const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderWithdrawalHistory(list);
+        }, (err) => {
+          console.error("Withdrawals listener error:", err);
+        })
+      );
+    }
+
+    // Auth State Observer
     onAuthStateChanged(auth, (user) => {
-      document.getElementById("screenLoader").classList.add("hidden");
+      currentUser = user;
       if (user) {
-        clearListeners();
-        document.getElementById("authView").classList.add("hidden");
-        document.getElementById("appView").classList.remove("hidden");
-        startListeners(user.uid);
+        $("authScreen").classList.add("hidden");
+        $("mainApp").classList.add("active");
         switchTab("home");
+        startListeners(user.uid);
       } else {
-        clearListeners();
-        document.getElementById("appView").classList.add("hidden");
-        document.getElementById("authView").classList.remove("hidden");
+        cleanupListeners();
+        userProfile = null;
+        tasksList = [];
+        completedTaskIds.clear();
+        $("mainApp").classList.remove("active");
+        $("authScreen").classList.remove("hidden");
       }
+      setTimeout(() => {
+        $("loadingScreen").classList.add("hidden");
+      }, 350);
     });
   </script>
 </body>
