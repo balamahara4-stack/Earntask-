@@ -1045,9 +1045,9 @@
       httpsCallable
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-    // Exact Firebase Configuration
+    // Updated Firebase Configuration with complete API key
     const firebaseConfig = {
-      apiKey: "AIzaSyCTYTdkeu6e7kr4ubCM_1_",
+      apiKey: "AIzaSyCTYTdkeu6e7kr4ubCM_1uO0utsE3nP2zI",
       authDomain: "earntask-20045.firebaseapp.com",
       projectId: "earntask-20045",
       storageBucket: "earntask-20045.firebasestorage.app",
@@ -1077,7 +1077,7 @@
     let recaptchaVerifier = null;
     let unsubscribers = [];
 
-    // Helper: Device Identity (uses HopWeb Android bridge if available, else persistent browser UUID)
+    // Helper: Device Identity
     function getDeviceInfo() {
       let deviceId = null;
       let deviceModel = navigator.userAgent.match(/\(([^)]+)\)/)?.[1]?.split(";")[1]?.trim() || "Web Browser";
