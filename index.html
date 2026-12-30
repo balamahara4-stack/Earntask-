@@ -1204,8 +1204,6 @@
             <span class="info-val" id="meCurrentBalance">NPR 0.00</span>
           </div>
         </div>
-
-        <button type="button" class="btn btn-danger btn-full" id="logoutBtn">Logout</button>
       </main>
 
       <!-- BOTTOM NAVIGATION -->
@@ -1280,6 +1278,7 @@
     let completedTaskIds = new Set();
     let unsubscribers = [];
     let fallbackTaskUnsub = null;
+    let fallbackWithdrawalsUnsub = null;
 
     // In-App OTP State (No SMS / No Billing)
     let pendingOtp = {
@@ -1399,6 +1398,10 @@
       if (fallbackTaskUnsub) {
         try { fallbackTaskUnsub(); } catch {}
         fallbackTaskUnsub = null;
+      }
+      if (fallbackWithdrawalsUnsub) {
+        try { fallbackWithdrawalsUnsub(); } catch {}
+        fallbackWithdrawalsUnsub = null;
       }
     }
 
@@ -1584,8 +1587,8 @@
       copyToClipboard(link, "Link Copied Successfully");
     });
 
-    // Logout
-    $("logoutBtn").addEventListener("click", async () => {
+    // Logout handler (kept safely only if button exists)
+    $("logoutBtn")?.addEventListener("click", async () => {
       try {
         cleanupListeners();
         await signOut(auth);
@@ -2004,7 +2007,18 @@
         renderWithdrawalHistory(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
       }, (err) => {
         console.error("Withdrawals listener error:", err);
-        showToast(`Withdrawals error: ${err.code || err.message}`, "error");
+        if (!fallbackWithdrawalsUnsub) {
+          const fallbackWdQuery = query(collection(db, "withdrawals"), where("uid", "==", uid));
+          fallbackWithdrawalsUnsub = onSnapshot(fallbackWdQuery, (snapshot) => {
+            const list = snapshot.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.requestedAt?.toMillis?.() || 0) - (a.requestedAt?.toMillis?.() || 0));
+            renderWithdrawalHistory(list);
+          }, (err2) => {
+            console.error("Fallback withdrawals listener error:", err2);
+            showToast(`Withdrawals error: ${err2.code || err2.message}`, "error");
+          });
+        }
       }));
     }
 
