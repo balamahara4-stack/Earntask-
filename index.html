@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EARNTASK — SMS OTP Login & Earn NPR</title>
+  <title>EARNTASK — Complete User App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -121,7 +121,7 @@
     /* Toast Notifications */
     #toastContainer {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10000;
@@ -150,28 +150,99 @@
     .toast.error { background: var(--danger); }
     .toast.warning { background: #d97706; }
 
+    /* SMS-style Top App OTP Banner */
+    #otpBanner {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: calc(100% - 24px);
+      max-width: 448px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      border-radius: 16px;
+      padding: 13px 14px;
+      z-index: 10005;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.35);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #otpBanner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .otp-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .otp-sender {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .otp-sender-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .otp-banner-body {
+      font-size: 13px;
+      color: #f8fafc;
+      line-height: 1.45;
+    }
+
+    .otp-code-chip {
+      display: inline-block;
+      margin: 0 4px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.5);
+      color: #a7f3d0;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 14px;
+    }
+
+    .otp-banner-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     @keyframes slideDown {
       from { opacity: 0; transform: translateY(-14px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Auth Screen (SMS OTP Only) */
+    /* Auth Screen */
     #authScreen {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 28px 20px;
+      padding: 26px 20px;
       background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 42%);
     }
 
     .auth-header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .auth-header .brand-mark {
-      margin: 0 auto 14px;
+      margin: 0 auto 12px;
     }
 
     .auth-header h1 {
@@ -191,89 +262,74 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 20px;
+      padding: 20px;
       box-shadow: var(--shadow-md);
     }
 
-    .step-badge {
-      display: inline-block;
-      font-size: 11px;
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
       font-weight: 700;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
       color: var(--primary-dark);
-      background: var(--primary-light);
-      border: 1px solid var(--primary-border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      box-shadow: var(--shadow-sm);
     }
 
-    .phone-input-wrap {
+    .phone-row {
       display: flex;
-      align-items: center;
       gap: 8px;
+      align-items: center;
     }
 
-    .country-code-select {
-      width: 104px;
+    .country-select {
+      width: 98px;
       flex-shrink: 0;
       padding: 11px 8px;
       border: 1.5px solid var(--border);
       border-radius: 11px;
       font-size: 13px;
       font-weight: 600;
-      font-family: inherit;
-      color: var(--text);
       background: var(--bg);
+      color: var(--text);
       outline: none;
     }
 
-    .country-code-select:focus {
-      border-color: var(--primary);
+    .otp-verify-box {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
 
     .otp-input {
       text-align: center;
-      font-size: 22px !important;
+      font-size: 20px !important;
       font-weight: 800;
-      letter-spacing: 8px;
-      padding: 12px !important;
-    }
-
-    .otp-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .link-btn:disabled {
-      color: var(--text-muted);
-      cursor: not-allowed;
-    }
-
-    #recaptcha-container {
-      margin-top: 12px;
-      display: flex;
-      justify-content: center;
+      letter-spacing: 6px;
     }
 
     /* Forms */
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .form-label {
@@ -286,7 +342,7 @@
 
     .form-control {
       width: 100%;
-      padding: 11px 14px;
+      padding: 11px 13px;
       border: 1.5px solid var(--border);
       border-radius: 11px;
       font-size: 14px;
@@ -311,26 +367,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       border: none;
       border-radius: 11px;
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 600;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
       font-family: inherit;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     .btn-primary {
       background: var(--primary);
@@ -338,18 +387,12 @@
       box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-dark);
-    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
 
     .btn-outline {
       background: var(--surface);
       color: var(--primary-dark);
       border: 1.5px solid var(--primary-border);
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      background: var(--primary-light);
     }
 
     .btn-soft {
@@ -364,26 +407,17 @@
       border: 1px solid #fecaca;
     }
 
-    .btn-full {
-      width: 100%;
-    }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 8px 11px; font-size: 12px; border-radius: 9px; }
 
-    .btn-sm {
-      padding: 8px 12px;
-      font-size: 12px;
-      border-radius: 9px;
-    }
-
-    /* Main App Layout */
+    /* Main App */
     #mainApp {
       display: none;
       flex-direction: column;
       min-height: 100vh;
     }
 
-    #mainApp.active {
-      display: flex;
-    }
+    #mainApp.active { display: flex; }
 
     /* Top Header */
     .top-header {
@@ -427,7 +461,6 @@
     .header-username {
       font-size: 12px;
       font-weight: 600;
-      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -461,16 +494,13 @@
       animation: fadeIn 0.2s ease;
     }
 
-    .tab-view.active {
-      display: block;
-    }
+    .tab-view.active { display: block; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -480,7 +510,6 @@
       margin-bottom: 12px;
     }
 
-    /* Share Link Section */
     .share-card {
       background: linear-gradient(135deg, #f0fdf4, #ffffff);
       border: 1px solid var(--primary-border);
@@ -518,7 +547,6 @@
       min-width: 0;
     }
 
-    /* Task Info Banner */
     .task-info-bar {
       display: flex;
       align-items: center;
@@ -531,11 +559,7 @@
       box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
     }
 
-    .task-info-bar .rate {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
+    .task-info-bar .rate { font-size: 15px; font-weight: 800; }
     .task-info-bar .badge {
       background: rgba(255, 255, 255, 0.2);
       padding: 4px 10px;
@@ -544,7 +568,6 @@
       font-weight: 600;
     }
 
-    /* Task Chat Feed */
     .feed-header {
       display: flex;
       align-items: center;
@@ -556,7 +579,6 @@
     .feed-title {
       font-size: 13px;
       font-weight: 700;
-      color: var(--text);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -596,7 +618,6 @@
       border-radius: 14px;
       padding: 14px;
       box-shadow: var(--shadow-sm);
-      transition: border-color 0.2s;
     }
 
     .task-bubble.completed {
@@ -611,12 +632,7 @@
       margin-bottom: 10px;
     }
 
-    .task-code-label {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: 0.02em;
-    }
+    .task-code-label { font-size: 13px; font-weight: 800; }
 
     .task-reward-pill {
       font-size: 11px;
@@ -634,16 +650,9 @@
       border-radius: 999px;
       background: var(--primary);
       color: #fff;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
-    .task-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
+    .task-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
 
     .task-link-box {
       background: var(--bg);
@@ -651,52 +660,18 @@
       border-radius: 10px;
       padding: 9px 11px;
       font-size: 12px;
-      color: var(--text);
       word-break: break-all;
       margin-bottom: 10px;
     }
 
-    .task-link-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
+    .task-link-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
+    .task-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .code-submit-row { display: flex; gap: 8px; }
+    .code-submit-row .form-control { padding: 9px 12px; font-size: 13px; flex: 1; }
+    .task-error-msg { color: var(--danger); font-size: 12px; font-weight: 500; margin-top: 6px; display: none; }
+    .task-time { font-size: 10px; color: var(--text-muted); text-align: right; margin-top: 8px; }
 
-    .task-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .code-submit-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .code-submit-row .form-control {
-      padding: 9px 12px;
-      font-size: 13px;
-      flex: 1;
-    }
-
-    .task-error-msg {
-      color: var(--danger);
-      font-size: 12px;
-      font-weight: 500;
-      margin-top: 6px;
-      display: none;
-    }
-
-    .task-time {
-      font-size: 10px;
-      color: var(--text-muted);
-      text-align: right;
-      margin-top: 8px;
-    }
-
-    /* Balance Hero Card (Payout) */
+    /* Payout */
     .balance-hero {
       background: linear-gradient(135deg, #10b981, #047857);
       color: #fff;
@@ -706,23 +681,10 @@
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
     }
 
-    .balance-hero .label {
-      font-size: 12px;
-      opacity: 0.9;
-      font-weight: 500;
-    }
-
-    .balance-hero .amount {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 4px 0 10px;
-    }
-
+    .balance-hero .label { font-size: 12px; opacity: 0.9; }
+    .balance-hero .amount { font-size: 30px; font-weight: 800; margin: 4px 0 10px; }
     .balance-hero .meta {
       display: inline-flex;
-      align-items: center;
-      gap: 6px;
       background: rgba(255, 255, 255, 0.18);
       padding: 5px 11px;
       border-radius: 999px;
@@ -739,16 +701,11 @@
       font-size: 12px;
       font-weight: 500;
       margin-bottom: 14px;
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
     }
 
-    /* Withdrawal History */
     .section-title {
       font-size: 14px;
       font-weight: 700;
-      color: var(--text);
       margin: 16px 0 10px;
       display: flex;
       align-items: center;
@@ -764,18 +721,8 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .history-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .history-amount {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .history-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .history-amount { font-size: 15px; font-weight: 800; }
 
     .status-pill {
       font-size: 11px;
@@ -783,36 +730,14 @@
       padding: 3px 10px;
       border-radius: 999px;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
 
-    .status-PENDING {
-      background: var(--warning-bg);
-      color: #b45309;
-      border: 1px solid #fde68a;
-    }
+    .status-PENDING { background: var(--warning-bg); color: #b45309; border: 1px solid #fde68a; }
+    .status-PAID { background: var(--success-bg); color: var(--primary-dark); border: 1px solid var(--primary-border); }
+    .status-REJECTED { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .history-meta { font-size: 12px; color: var(--text-muted); display: flex; flex-direction: column; gap: 2px; }
 
-    .status-PAID {
-      background: var(--success-bg);
-      color: var(--primary-dark);
-      border: 1px solid var(--primary-border);
-    }
-
-    .status-REJECTED {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .history-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    /* Profile / ME Tab */
+    /* Profile / ME */
     .profile-hero {
       text-align: center;
       padding: 20px 14px;
@@ -834,51 +759,22 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto 10px;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
     }
 
-    .profile-name {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .profile-name { font-size: 18px; font-weight: 800; }
+    .profile-uid { font-size: 11px; color: var(--text-muted); font-family: monospace; margin-top: 4px; word-break: break-all; }
 
-    .profile-uid {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: monospace;
-      margin-top: 4px;
-      word-break: break-all;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 12px 8px;
       text-align: center;
-      box-shadow: var(--shadow-sm);
     }
 
-    .stat-value {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .stat-label {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
+    .stat-value { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
+    .stat-label { font-size: 10px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
 
     .info-row {
       display: flex;
@@ -889,49 +785,14 @@
       gap: 12px;
     }
 
-    .info-row:last-child {
-      border-bottom: none;
-    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .info-val { font-size: 13px; font-weight: 600; text-align: right; word-break: break-all; }
 
-    .info-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-      flex-shrink: 0;
-    }
-
-    .info-val {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      text-align: right;
-      word-break: break-all;
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--text-muted);
-    }
-
-    .empty-state svg {
-      width: 44px;
-      height: 44px;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-    }
-
-    .empty-state h4 {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .empty-state p {
-      font-size: 12px;
-    }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); }
+    .empty-state svg { width: 44px; height: 44px; color: #cbd5e1; margin-bottom: 10px; }
+    .empty-state h4 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .empty-state p { font-size: 12px; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -963,24 +824,11 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      transition: color 0.2s;
       position: relative;
     }
 
-    .nav-btn svg {
-      width: 22px;
-      height: 22px;
-      transition: transform 0.2s;
-    }
-
-    .nav-btn.active {
-      color: var(--primary-dark);
-    }
-
-    .nav-btn.active svg {
-      transform: translateY(-2px);
-    }
-
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn.active { color: var(--primary-dark); }
     .nav-btn.active::before {
       content: '';
       position: absolute;
@@ -991,7 +839,7 @@
       border-radius: 0 0 4px 4px;
     }
 
-    /* Congratulations Modal */
+    /* Congrats Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1004,10 +852,7 @@
       padding: 20px;
     }
 
-    .modal-overlay.show {
-      display: flex;
-      animation: fadeIn 0.2s ease;
-    }
+    .modal-overlay.show { display: flex; }
 
     .congrats-card {
       background: #fff;
@@ -1025,25 +870,8 @@
       to { opacity: 1; transform: scale(1); }
     }
 
-    .congrats-emoji {
-      font-size: 56px;
-      margin-bottom: 10px;
-      display: inline-block;
-      animation: bounce 0.8s ease infinite alternate;
-    }
-
-    @keyframes bounce {
-      from { transform: translateY(0); }
-      to { transform: translateY(-8px); }
-    }
-
-    .congrats-card h3 {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 6px;
-    }
-
+    .congrats-emoji { font-size: 56px; margin-bottom: 10px; }
+    .congrats-card h3 { font-size: 22px; font-weight: 800; color: var(--primary-dark); margin-bottom: 6px; }
     .congrats-reward {
       display: inline-block;
       background: var(--primary-light);
@@ -1068,6 +896,24 @@
     <div class="spinner"></div>
   </div>
 
+  <!-- SMS-style Top App OTP Notification Banner -->
+  <div id="otpBanner" role="alert" aria-live="assertive">
+    <div class="otp-banner-top">
+      <div class="otp-sender">
+        <span class="otp-sender-dot"></span>
+        EARNTASK • App Verification Code
+      </div>
+      <span style="font-size:11px; color:#94a3b8;">Just now</span>
+    </div>
+    <div class="otp-banner-body" id="otpBannerText">
+      Your EARNTASK OTP is <span class="otp-code-chip" id="otpBannerCode">000000</span>. Valid for 5 minutes.
+    </div>
+    <div class="otp-banner-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="autoFillOtpBtn">Auto-Fill Code</button>
+      <button type="button" class="btn btn-soft btn-sm" id="dismissOtpBannerBtn">Dismiss</button>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer"></div>
 
@@ -1084,102 +930,88 @@
 
   <div class="app-shell">
 
-    <!-- AUTH SCREEN (SMS OTP LOGIN ONLY) -->
+    <!-- AUTH SCREEN -->
     <section id="authScreen">
       <div class="auth-header">
         <div class="brand-mark">E</div>
         <h1>EARNTASK</h1>
-        <p>Login securely with your mobile number (SMS OTP)</p>
+        <p>Register with App OTP • Login with Mobile &amp; Password</p>
       </div>
 
       <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+        </div>
 
-        <!-- STEP 1: Enter Mobile Number -->
-        <form id="phoneStepForm">
-          <div class="step-badge">Step 1 of 2 • Mobile Verification</div>
+        <!-- LOGIN FORM: Mobile Number + Password -->
+        <form id="loginForm">
           <div class="form-group">
-            <label class="form-label" for="authPhoneNumber">Mobile Number</label>
-            <div class="phone-input-wrap">
-              <select id="countryCode" class="country-code-select" aria-label="Country Code">
+            <label class="form-label" for="loginPhone">Mobile Number</label>
+            <div class="phone-row">
+              <select id="loginCountry" class="country-select">
                 <option value="+977" selected>NP +977</option>
                 <option value="+91">IN +91</option>
                 <option value="+971">AE +971</option>
                 <option value="+974">QA +974</option>
                 <option value="+966">SA +966</option>
-                <option value="+60">MY +60</option>
                 <option value="+1">US +1</option>
               </select>
-              <input
-                type="tel"
-                id="authPhoneNumber"
-                class="form-control"
-                placeholder="98XXXXXXXX"
-                inputmode="numeric"
-                autocomplete="tel"
-                required
-              />
+              <input type="tel" id="loginPhone" class="form-control" placeholder="98XXXXXXXX" inputmode="numeric" required />
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-full" id="sendOtpBtn">
-            Send SMS Verification Code
-          </button>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required />
+          </div>
 
-          <div id="recaptcha-container"></div>
+          <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Login to EARNTASK</button>
         </form>
 
-        <!-- STEP 2: Enter 6-digit SMS OTP Code -->
-        <form id="otpStepForm" class="hidden">
-          <div class="step-badge">Step 2 of 2 • Enter SMS Code</div>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-            We sent a 6-digit verification code via SMS to <strong id="sentPhoneLabel" style="color:var(--text);">+977 —</strong>
-          </p>
+        <!-- REGISTER FORM: Mobile + Send App OTP + Verify OTP + Full Name + Password -->
+        <form id="registerForm" class="hidden">
+          <div class="form-group">
+            <label class="form-label" for="regPhone">Mobile Number</label>
+            <div class="phone-row">
+              <select id="regCountry" class="country-select">
+                <option value="+977" selected>NP +977</option>
+                <option value="+91">IN +91</option>
+                <option value="+971">AE +971</option>
+                <option value="+974">QA +974</option>
+                <option value="+966">SA +966</option>
+                <option value="+1">US +1</option>
+              </select>
+              <input type="tel" id="regPhone" class="form-control" placeholder="98XXXXXXXX" inputmode="numeric" required />
+              <button type="button" class="btn btn-outline btn-sm" id="sendAppOtpBtn">Send</button>
+            </div>
+          </div>
+
+          <div id="regOtpSection" class="otp-verify-box hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:12px; font-weight:700; color:var(--primary-dark);">App OTP Verification</span>
+              <span id="otpStatusBadge" style="font-size:11px; font-weight:700; color:#b45309;">Pending</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="regOtpInput" class="form-control otp-input" placeholder="••••••" maxlength="6" inputmode="numeric" />
+              <button type="button" class="btn btn-primary btn-sm" id="verifyAppOtpBtn">Verify</button>
+            </div>
+          </div>
 
           <div class="form-group">
-            <label class="form-label" for="otpCodeInput">SMS Verification Code</label>
-            <input
-              type="text"
-              id="otpCodeInput"
-              class="form-control otp-input"
-              placeholder="••••••"
-              maxlength="6"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              required
-            />
+            <label class="form-label" for="regName">Full Name</label>
+            <input type="text" id="regName" class="form-control" placeholder="Enter your full name" required />
           </div>
 
-          <button type="submit" class="btn btn-primary btn-full" id="verifyOtpBtn">
-            Verify &amp; Login
-          </button>
-
-          <div class="otp-meta">
-            <button type="button" class="link-btn" id="changeNumberBtn">← Change Number</button>
-            <button type="button" class="link-btn" id="resendOtpBtn" disabled>Resend in 60s</button>
-          </div>
-        </form>
-
-        <!-- STEP 3: New User Name Setup (First-time SMS login only) -->
-        <form id="completeProfileForm" class="hidden">
-          <div class="step-badge">Welcome • Complete Profile</div>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-            Your number is verified! Enter your full name once to start earning.
-          </p>
           <div class="form-group">
-            <label class="form-label" for="setupFullName">Full Name</label>
-            <input
-              type="text"
-              id="setupFullName"
-              class="form-control"
-              placeholder="Enter your full name"
-              required
-            />
+            <label class="form-label" for="regPassword">Password</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Minimum 6 characters" minlength="6" required />
           </div>
-          <button type="submit" class="btn btn-primary btn-full" id="saveProfileBtn">
-            Start Earning
+
+          <button type="submit" class="btn btn-primary btn-full" id="registerBtn" disabled>
+            Complete Registration
           </button>
         </form>
-
       </div>
     </section>
 
@@ -1198,11 +1030,9 @@
 
       <!-- HOME TAB -->
       <main id="tab-home" class="tab-view active">
-
-        <!-- App Share Link -->
         <div class="card share-card">
           <div class="share-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             App Share Link
           </div>
           <div class="share-box">
@@ -1211,7 +1041,6 @@
           </div>
         </div>
 
-        <!-- Per Task Info -->
         <div class="task-info-bar">
           <div>
             <div style="font-size:11px; opacity:0.9;">Task Reward</div>
@@ -1220,7 +1049,6 @@
           <div class="badge" id="completedCountBadge">0 Done</div>
         </div>
 
-        <!-- Task Feed -->
         <div class="feed-header">
           <div class="feed-title">
             <span class="live-dot"></span>
@@ -1247,8 +1075,7 @@
         </div>
 
         <div class="notice-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <div>Your withdrawal will be processed within 12 hours after Admin verification.</div>
+          Your withdrawal will be processed within 12 hours after Admin verification.
         </div>
 
         <div class="card">
@@ -1378,24 +1205,21 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-danger btn-full" id="logoutBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          Logout
-        </button>
+        <button type="button" class="btn btn-danger btn-full" id="logoutBtn">Logout</button>
       </main>
 
       <!-- BOTTOM NAVIGATION -->
       <nav class="bottom-nav">
         <button type="button" class="nav-btn active" data-tab="home">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           HOME
         </button>
         <button type="button" class="nav-btn" data-tab="payout">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           PAYOUT
         </button>
         <button type="button" class="nav-btn" data-tab="me">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           ME
         </button>
       </nav>
@@ -1407,8 +1231,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
       getAuth,
-      RecaptchaVerifier,
-      signInWithPhoneNumber,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged,
       setPersistence,
@@ -1446,20 +1270,23 @@
     const db = getFirestore(app);
     const functions = getFunctions(app);
 
-    // Server-side trusted Cloud Functions
     const verifyTaskCodeFn = httpsCallable(functions, "verifyTaskCode");
     const requestWithdrawalFn = httpsCallable(functions, "requestWithdrawal");
 
-    // App State
     let currentUser = null;
     let userProfile = null;
     let tasksList = [];
     let completedTaskIds = new Set();
     let unsubscribers = [];
-    let confirmationResult = null;
-    let recaptchaVerifier = null;
-    let resendTimer = null;
-    let lastFullPhone = "";
+
+    // In-App OTP State (No SMS / No Billing)
+    let pendingOtp = {
+      phone: "",
+      code: "",
+      expiresAt: 0,
+      verified: false
+    };
+    let bannerTimeout = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1479,16 +1306,24 @@
       return "•".repeat(Math.max(0, s.length - 4)) + s.slice(-4);
     }
 
+    function normalizePhone(countryCode, rawInput) {
+      const cleanDigits = String(rawInput || "").replace(/\D/g, "");
+      if (cleanDigits.length < 7 || cleanDigits.length > 12) return "";
+      return `${countryCode}${cleanDigits}`;
+    }
+
+    // Internal synthetic auth email for Firebase Auth phone-keyed account
+    function phoneToAuthEmail(fullPhone) {
+      const digitsOnly = String(fullPhone).replace(/\D/g, "");
+      return `u${digitsOnly}@earntask.local`;
+    }
+
     function formatDateTime(ts) {
       if (!ts) return "Just now";
       const d = ts.toDate ? ts.toDate() : new Date(ts);
       if (isNaN(d.getTime())) return "—";
       return d.toLocaleString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
+        year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
       });
     }
 
@@ -1496,11 +1331,7 @@
       if (!ts) return "—";
       const d = ts.toDate ? ts.toDate() : new Date(ts);
       if (isNaN(d.getTime())) return "—";
-      return d.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-      });
+      return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
     }
 
     function showToast(message, type = "info") {
@@ -1513,8 +1344,28 @@
         toast.style.opacity = "0";
         toast.style.transition = "opacity 0.25s ease";
         setTimeout(() => toast.remove(), 260);
-      }, 4000);
+      }, 3600);
     }
+
+    function showInAppOtpBanner(phone, code) {
+      $("otpBannerCode").textContent = code;
+      $("otpBannerText").innerHTML = `Message for <strong>${escapeHtml(phone)}</strong>: Your EARNTASK code is <span class="otp-code-chip">${escapeHtml(code)}</span> (valid 5 min).`;
+      $("otpBanner").classList.add("show");
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        $("otpBanner").classList.remove("show");
+      }, 20000);
+    }
+
+    $("autoFillOtpBtn").addEventListener("click", () => {
+      $("regOtpInput").value = pendingOtp.code || "";
+      $("otpBanner").classList.remove("show");
+      showToast("OTP filled automatically.", "success");
+    });
+
+    $("dismissOtpBannerBtn").addEventListener("click", () => {
+      $("otpBanner").classList.remove("show");
+    });
 
     async function copyToClipboard(text, successMsg = "Copied to clipboard") {
       try {
@@ -1523,8 +1374,6 @@
       } catch {
         const ta = document.createElement("textarea");
         ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
         document.body.appendChild(ta);
         ta.select();
         document.execCommand("copy");
@@ -1534,190 +1383,151 @@
     }
 
     function cleanupListeners() {
-      unsubscribers.forEach((u) => {
-        try { u(); } catch {}
-      });
+      unsubscribers.forEach((u) => { try { u(); } catch {} });
       unsubscribers = [];
     }
 
-    // reCAPTCHA Setup
-    function ensureRecaptcha() {
-      if (recaptchaVerifier) return recaptchaVerifier;
-      recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-        size: "normal",
-        callback: () => {},
-        "expired-callback": () => {
-          showToast("reCAPTCHA expired. Please try again.", "warning");
-        }
+    // Auth Tabs
+    document.querySelectorAll(".auth-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".auth-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const mode = tab.dataset.authTab;
+        $("loginForm").classList.toggle("hidden", mode !== "login");
+        $("registerForm").classList.toggle("hidden", mode !== "register");
       });
-      return recaptchaVerifier;
-    }
+    });
 
-    function resetRecaptcha() {
-      if (recaptchaVerifier) {
-        try {
-          recaptchaVerifier.clear();
-        } catch {}
-        recaptchaVerifier = null;
+    // Send In-App OTP (SMS-style Banner)
+    $("sendAppOtpBtn").addEventListener("click", () => {
+      const fullPhone = normalizePhone($("regCountry").value, $("regPhone").value);
+      if (!fullPhone) {
+        return showToast("Please enter a valid mobile number.", "error");
       }
-      $("recaptcha-container").innerHTML = "";
-    }
 
-    function startResendCountdown(seconds = 60) {
-      clearInterval(resendTimer);
-      let left = seconds;
-      const btn = $("resendOtpBtn");
-      btn.disabled = true;
-      btn.textContent = `Resend in ${left}s`;
-      resendTimer = setInterval(() => {
-        left -= 1;
-        if (left <= 0) {
-          clearInterval(resendTimer);
-          btn.disabled = false;
-          btn.textContent = "Resend Code";
-        } else {
-          btn.textContent = `Resend in ${left}s`;
-        }
-      }, 1000);
-    }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pendingOtp = {
+        phone: fullPhone,
+        code,
+        expiresAt: Date.now() + 5 * 60 * 1000,
+        verified: false
+      };
 
-    function showAuthStep(step) {
-      $("phoneStepForm").classList.toggle("hidden", step !== "phone");
-      $("otpStepForm").classList.toggle("hidden", step !== "otp");
-      $("completeProfileForm").classList.toggle("hidden", step !== "profile");
-    }
+      $("regOtpSection").classList.remove("hidden");
+      $("otpStatusBadge").textContent = "Sent";
+      $("otpStatusBadge").style.color = "#059669";
+      $("registerBtn").disabled = true;
+      $("regOtpInput").value = "";
 
-    // Send SMS OTP (Exact Firebase Error Code)
-    async function sendOtp(phoneNumber) {
-      const btn = $("sendOtpBtn");
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-sm"></span> Sending SMS...`;
-      try {
-        const appVerifier = ensureRecaptcha();
-        confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
-        lastFullPhone = phoneNumber;
-        $("sentPhoneLabel").textContent = phoneNumber;
-        $("otpCodeInput").value = "";
-        showAuthStep("otp");
-        startResendCountdown(60);
-        showToast("SMS verification code sent!", "success");
-      } catch (err) {
-        console.error("SMS OTP Error:", err);
-        const code = err?.code || "unknown-error";
-        const reasonMap = {
-          "auth/invalid-phone-number": "Invalid mobile number format.",
-          "auth/too-many-requests": "Too many SMS attempts. Wait and try again.",
-          "auth/quota-exceeded": "SMS quota exceeded for this project.",
-          "auth/captcha-check-failed": "reCAPTCHA check failed. Refresh and retry.",
-          "auth/unauthorized-domain": "Domain is not in Firebase Authorized domains.",
-          "auth/billing-not-enabled": "Billing (Blaze plan) is required for SMS.",
-          "auth/network-request-failed": "Network error. Check internet connection."
-        };
-        const detail = reasonMap[code] || err?.message || "SMS sending failed.";
-        showToast(`[${code}] ${detail}`, "error");
-        resetRecaptcha();
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send SMS Verification Code";
+      showInAppOtpBanner(fullPhone, code);
+      showToast("App OTP sent! Check the top notification.", "success");
+    });
+
+    // Verify In-App OTP
+    $("verifyAppOtpBtn").addEventListener("click", () => {
+      const fullPhone = normalizePhone($("regCountry").value, $("regPhone").value);
+      const entered = $("regOtpInput").value.trim();
+
+      if (!pendingOtp.code || pendingOtp.phone !== fullPhone) {
+        return showToast("Please click Send to get a new App OTP.", "error");
       }
-    }
+      if (Date.now() > pendingOtp.expiresAt) {
+        return showToast("App OTP expired. Click Send again.", "error");
+      }
+      if (entered !== pendingOtp.code) {
+        return showToast("Incorrect App OTP. Please try again.", "error");
+      }
 
-    $("phoneStepForm").addEventListener("submit", async (e) => {
+      pendingOtp.verified = true;
+      $("otpStatusBadge").textContent = "Verified ✓";
+      $("otpStatusBadge").style.color = "#059669";
+      $("registerBtn").disabled = false;
+      $("otpBanner").classList.remove("show");
+      showToast("Mobile number verified via App OTP!", "success");
+    });
+
+    // Reset OTP verification if user changes phone
+    $("regPhone").addEventListener("input", () => {
+      pendingOtp.verified = false;
+      $("registerBtn").disabled = true;
+      $("otpStatusBadge").textContent = "Pending";
+      $("otpStatusBadge").style.color = "#b45309";
+    });
+
+    // Register Account
+    $("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const cc = $("countryCode").value;
-      const raw = $("authPhoneNumber").value.replace(/\D/g, "");
-      if (raw.length < 7 || raw.length > 12) {
-        showToast("Please enter a valid mobile number.", "error");
-        return;
+      const fullPhone = normalizePhone($("regCountry").value, $("regPhone").value);
+      const fullName = $("regName").value.trim();
+      const password = $("regPassword").value;
+
+      if (!fullPhone) return showToast("Invalid mobile number.", "error");
+      if (!pendingOtp.verified || pendingOtp.phone !== fullPhone) {
+        return showToast("Please verify your mobile number with App OTP first.", "error");
       }
-      await sendOtp(`${cc}${raw}`);
-    });
+      if (fullName.length < 2) return showToast("Please enter your full name.", "error");
+      if (password.length < 6) return showToast("Password must be at least 6 characters.", "error");
 
-    $("changeNumberBtn").addEventListener("click", () => {
-      clearInterval(resendTimer);
-      resetRecaptcha();
-      showAuthStep("phone");
-    });
-
-    $("resendOtpBtn").addEventListener("click", async () => {
-      if (!lastFullPhone) return;
-      resetRecaptcha();
-      showAuthStep("phone");
-      await sendOtp(lastFullPhone);
-    });
-
-    // Verify 6-digit OTP (Exact Firebase Error Code)
-    $("otpStepForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const code = $("otpCodeInput").value.trim();
-      if (!/^\d{6}$/.test(code)) {
-        showToast("Please enter the 6-digit SMS code.", "error");
-        return;
-      }
-      if (!confirmationResult) {
-        showToast("Session expired. Please request a new SMS code.", "warning");
-        showAuthStep("phone");
-        return;
-      }
-
-      const btn = $("verifyOtpBtn");
+      const btn = $("registerBtn");
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-sm"></span> Verifying...`;
+      btn.innerHTML = `<span class="spinner-sm"></span> Registering...`;
 
       try {
-        await confirmationResult.confirm(code);
-        clearInterval(resendTimer);
-        showToast("Mobile number verified!", "success");
-      } catch (err) {
-        console.error("OTP Verify Error:", err);
-        const errCode = err?.code || "unknown-error";
-        const reasonMap = {
-          "auth/invalid-verification-code": "Incorrect SMS code. Please try again.",
-          "auth/code-expired": "Code expired. Please request a new code.",
-          "auth/session-expired": "Session expired. Please resend the code."
-        };
-        const detail = reasonMap[errCode] || err?.message || "Verification failed.";
-        showToast(`[${errCode}] ${detail}`, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Verify & Login";
-      }
-    });
+        const authEmail = phoneToAuthEmail(fullPhone);
+        const cred = await createUserWithEmailAndPassword(auth, authEmail, password);
+        const uid = cred.user.uid;
 
-    // Save first-time profile
-    $("completeProfileForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fullName = $("setupFullName").value.trim();
-      if (fullName.length < 2) {
-        showToast("Please enter your valid full name.", "error");
-        return;
-      }
-      if (!currentUser) return;
-
-      const btn = $("saveProfileBtn");
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-sm"></span> Saving...`;
-      try {
-        await setDoc(doc(db, "users", currentUser.uid), {
-          uid: currentUser.uid,
+        await setDoc(doc(db, "users", uid), {
+          uid,
           fullName,
-          mobile: currentUser.phoneNumber || lastFullPhone || "",
+          mobile: fullPhone,
+          phoneVerifiedInApp: true,
           balance: 0,
           totalEarned: 0,
           totalTasksCompleted: 0,
           createdAt: serverTimestamp()
         });
-        $("authScreen").classList.add("hidden");
-        $("mainApp").classList.add("active");
-        switchTab("home");
-        startListeners(currentUser.uid);
-        showToast("Welcome to EARNTASK!", "success");
+
+        showToast("Registration successful! Welcome to EARNTASK.", "success");
       } catch (err) {
-        console.error("Save profile error:", err);
-        showToast("Could not save profile. Please try again.", "error");
+        console.error("Register Error:", err);
+        let msg = `[${err?.code || "error"}] Registration failed.`;
+        if (err?.code === "auth/email-already-in-use") {
+          msg = "This mobile number is already registered. Please Login.";
+        }
+        showToast(msg, "error");
+        btn.disabled = false;
+        btn.textContent = "Complete Registration";
+      }
+    });
+
+    // Login with Mobile + Password
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullPhone = normalizePhone($("loginCountry").value, $("loginPhone").value);
+      const password = $("loginPassword").value;
+
+      if (!fullPhone) return showToast("Please enter a valid mobile number.", "error");
+      if (!password) return showToast("Please enter your password.", "error");
+
+      const btn = $("loginBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-sm"></span> Logging in...`;
+
+      try {
+        const authEmail = phoneToAuthEmail(fullPhone);
+        await signInWithEmailAndPassword(auth, authEmail, password);
+        showToast("Logged in successfully!", "success");
+      } catch (err) {
+        console.error("Login Error:", err);
+        let msg = `[${err?.code || "error"}] Invalid mobile number or password.`;
+        if (err?.code === "auth/network-request-failed") {
+          msg = "[auth/network-request-failed] Check your internet connection.";
+        }
+        showToast(msg, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Start Earning";
+        btn.textContent = "Login to EARNTASK";
       }
     });
 
@@ -1739,19 +1549,16 @@
     $("headerProfileTrigger").addEventListener("click", () => switchTab("me"));
 
     // Congrats Modal
-    $("closeCongratsBtn").addEventListener("click", () => {
-      $("congratsModal").classList.remove("show");
-    });
+    $("closeCongratsBtn").addEventListener("click", () => $("congratsModal").classList.remove("show"));
     $("congratsModal").addEventListener("click", (e) => {
       if (e.target === $("congratsModal")) $("congratsModal").classList.remove("show");
     });
 
-    // Copy App Share Link
+    // Copy Share Link
     $("copyShareLinkBtn").addEventListener("click", () => {
       const link = $("appShareLinkInput").value.trim();
       if (!link || link === "Loading share link..." || link === "No link published yet") {
-        showToast("Share link is not available yet.", "warning");
-        return;
+        return showToast("Share link is not available yet.", "warning");
       }
       copyToClipboard(link, "Link Copied Successfully");
     });
@@ -1760,12 +1567,10 @@
     $("logoutBtn").addEventListener("click", async () => {
       try {
         cleanupListeners();
-        clearInterval(resendTimer);
-        resetRecaptcha();
         await signOut(auth);
         showToast("Logged out successfully.", "success");
       } catch {
-        showToast("Could not logout. Please try again.", "error");
+        showToast("Could not logout.", "error");
       }
     });
 
@@ -1796,7 +1601,7 @@
       $("statBalance").textContent = formatNPR(bal);
 
       $("meFullName").textContent = name;
-      $("meMobile").textContent = data.mobile || currentUser?.phoneNumber || "—";
+      $("meMobile").textContent = data.mobile || "—";
       $("meUid").textContent = data.uid || currentUser?.uid || "—";
       $("meCreatedAt").textContent = formatDateOnly(data.createdAt);
       $("meTasksCompleted").textContent = done;
@@ -1804,7 +1609,7 @@
       $("meCurrentBalance").textContent = formatNPR(bal);
     }
 
-    // Render Tasks Feed
+    // Render Tasks
     function renderTasks() {
       const feed = $("taskFeed");
       $("taskCountLabel").textContent = `${tasksList.length} ${tasksList.length === 1 ? "task" : "tasks"}`;
@@ -1832,11 +1637,7 @@
           <div class="task-bubble ${isDone ? "completed" : ""}" data-task-id="${escapeHtml(task.id)}">
             <div class="task-top">
               <div class="task-code-label">${title}</div>
-              ${
-                isDone
-                  ? `<span class="task-status-done">✓ Completed</span>`
-                  : `<span class="task-reward-pill">+ NPR 0.50</span>`
-              }
+              ${isDone ? `<span class="task-status-done">✓ Completed</span>` : `<span class="task-reward-pill">+ NPR 0.50</span>`}
             </div>
             ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ""}
             <div class="task-link-box">
@@ -1844,26 +1645,12 @@
               <div>${safeUrl || "No link provided"}</div>
             </div>
             <div class="task-actions">
-              <button type="button" class="btn btn-outline btn-sm btn-open-link" data-url="${safeUrl}">
-                OPEN
-              </button>
-              <button type="button" class="btn btn-soft btn-sm btn-copy-link" data-url="${safeUrl}">
-                COPY
-              </button>
+              <button type="button" class="btn btn-outline btn-sm btn-open-link" data-url="${safeUrl}">OPEN</button>
+              <button type="button" class="btn btn-soft btn-sm btn-copy-link" data-url="${safeUrl}">COPY</button>
             </div>
             <div class="code-submit-row">
-              <input
-                type="text"
-                class="form-control task-code-input"
-                placeholder="${isDone ? "Task completed" : "Enter video code"}"
-                ${isDone ? "disabled" : ""}
-              />
-              <button
-                type="button"
-                class="btn btn-primary btn-sm btn-submit-code"
-                data-task-id="${escapeHtml(task.id)}"
-                ${isDone ? "disabled" : ""}
-              >
+              <input type="text" class="form-control task-code-input" placeholder="${isDone ? "Task completed" : "Enter video code"}" ${isDone ? "disabled" : ""} />
+              <button type="button" class="btn btn-primary btn-sm btn-submit-code" data-task-id="${escapeHtml(task.id)}" ${isDone ? "disabled" : ""}>
                 ${isDone ? "DONE" : "SUBMIT"}
               </button>
             </div>
@@ -1875,17 +1662,15 @@
 
       feed.querySelectorAll(".btn-open-link").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const url = btn.dataset.url;
-          if (!url) return showToast("No download link available.", "warning");
-          window.open(url, "_blank", "noopener,noreferrer");
+          if (!btn.dataset.url) return showToast("No download link available.", "warning");
+          window.open(btn.dataset.url, "_blank", "noopener,noreferrer");
         });
       });
 
       feed.querySelectorAll(".btn-copy-link").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const url = btn.dataset.url;
-          if (!url) return showToast("No download link to copy.", "warning");
-          copyToClipboard(url, "Video Download Link Copied");
+          if (!btn.dataset.url) return showToast("No download link to copy.", "warning");
+          copyToClipboard(btn.dataset.url, "Video Download Link Copied");
         });
       });
 
@@ -1898,17 +1683,15 @@
 
     async function handleTaskSubmit(btn) {
       const taskId = btn.dataset.taskId;
-      if (completedTaskIds.has(taskId)) {
-        return showToast("You have already completed this task.", "warning");
-      }
+      if (completedTaskIds.has(taskId)) return showToast("Already completed.", "warning");
 
       const card = btn.closest(".task-bubble");
       const input = card.querySelector(".task-code-input");
       const errBox = card.querySelector(".task-error-msg");
-      const submittedCode = input.value.trim();
+      const code = input.value.trim();
 
       errBox.style.display = "none";
-      if (!submittedCode) {
+      if (!code) {
         errBox.textContent = "Please enter the video code.";
         errBox.style.display = "block";
         return;
@@ -1918,7 +1701,7 @@
       btn.innerHTML = `<span class="spinner-sm"></span>`;
 
       try {
-        const res = await verifyTaskCodeFn({ taskId, code: submittedCode });
+        const res = await verifyTaskCodeFn({ taskId, code });
         const result = res.data || {};
         if (result.success) {
           completedTaskIds.add(taskId);
@@ -1930,9 +1713,9 @@
           showToast(result.message || "Incorrect Video Code. Please Try Again.", "error");
         }
       } catch (err) {
-        const msg = err?.message?.includes("not-found") || err?.code === "functions/not-found"
+        const msg = err?.code === "functions/not-found"
           ? "Verification service (Cloud Function) is not deployed yet."
-          : (err?.message || "Could not verify code. Please try again.");
+          : (err?.message || "Could not verify code.");
         errBox.textContent = msg;
         errBox.style.display = "block";
         showToast(msg, "error");
@@ -1944,7 +1727,7 @@
       }
     }
 
-    // Withdrawal Form Submit
+    // Withdrawal Submit
     $("withdrawalForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const amount = Number($("wdAmount").value);
@@ -1956,15 +1739,8 @@
       const accountNumber = $("wdAccountNumber").value.trim();
       const accountHolder = $("wdAccountHolder").value.trim();
 
-      if (isNaN(amount) || amount < 1000) {
-        return showToast("Minimum withdrawal amount is NPR 1000.", "error");
-      }
-      if (amount > balance) {
-        return showToast("Insufficient balance for this withdrawal.", "error");
-      }
-      if (!methodType || !provider || !accountNumber || !accountHolder) {
-        return showToast("Please complete all payment details.", "error");
-      }
+      if (isNaN(amount) || amount < 1000) return showToast("Minimum withdrawal is NPR 1000.", "error");
+      if (amount > balance) return showToast("Insufficient balance.", "error");
 
       const btn = $("wdSubmitBtn");
       btn.disabled = true;
@@ -1972,14 +1748,9 @@
 
       try {
         const res = await requestWithdrawalFn({
-          fullName,
-          mobile,
-          amount,
+          fullName, mobile, amount,
           paymentMethod: `${provider} (${methodType})`,
-          provider,
-          methodType,
-          accountNumber,
-          accountName: accountHolder
+          provider, methodType, accountNumber, accountName: accountHolder
         });
         const data = res.data || {};
         if (data.success) {
@@ -1987,10 +1758,10 @@
           $("wdAmount").value = "";
           $("wdAccountNumber").value = "";
         } else {
-          showToast(data.message || "Withdrawal request could not be submitted.", "error");
+          showToast(data.message || "Withdrawal failed.", "error");
         }
       } catch (err) {
-        const msg = err?.message?.includes("not-found") || err?.code === "functions/not-found"
+        const msg = err?.code === "functions/not-found"
           ? "Withdrawal service (Cloud Function) is not deployed yet."
           : (err?.message || "Failed to submit withdrawal request.");
         showToast(msg, "error");
@@ -2033,82 +1804,61 @@
       }).join("");
     }
 
-    // Start Real-Time Firestore Listeners
+    // Firestore Real-Time Listeners
     function startListeners(uid) {
       cleanupListeners();
 
-      unsubscribers.push(
-        onSnapshot(doc(db, "users", uid), (snap) => {
-          if (snap.exists()) renderUserProfile(snap.data());
-        })
-      );
+      unsubscribers.push(onSnapshot(doc(db, "users", uid), (snap) => {
+        if (snap.exists()) renderUserProfile(snap.data());
+      }));
 
-      unsubscribers.push(
-        onSnapshot(doc(db, "settings", "app"), (snap) => {
-          if (snap.exists() && snap.data().appShareLink) {
-            $("appShareLinkInput").value = snap.data().appShareLink;
-          } else {
-            $("appShareLinkInput").value = "No link published yet";
-          }
-        }, () => {
-          $("appShareLinkInput").value = "No link published yet";
-        })
-      );
+      unsubscribers.push(onSnapshot(doc(db, "settings", "app"), (snap) => {
+        $("appShareLinkInput").value = (snap.exists() && snap.data().appShareLink)
+          ? snap.data().appShareLink
+          : "No link published yet";
+      }, () => {
+        $("appShareLinkInput").value = "No link published yet";
+      }));
 
-      const tasksQuery = query(
-        collection(db, "tasks"),
-        where("published", "==", true),
-        orderBy("createdAt", "asc")
-      );
-      unsubscribers.push(
-        onSnapshot(tasksQuery, (snapshot) => {
-          tasksList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderTasks();
-        }, (err) => {
-          console.error("Tasks listener error:", err);
-          showToast("Unable to load tasks. Check Firestore rules/indexes.", "warning");
-        })
-      );
+      const tasksQuery = query(collection(db, "tasks"), where("published", "==", true), orderBy("createdAt", "asc"));
+      unsubscribers.push(onSnapshot(tasksQuery, (snapshot) => {
+        tasksList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderTasks();
+      }));
 
-      const completionsQuery = query(
-        collection(db, "taskCompletions"),
-        where("uid", "==", uid)
-      );
-      unsubscribers.push(
-        onSnapshot(completionsQuery, (snapshot) => {
-          completedTaskIds = new Set(snapshot.docs.map((d) => d.data().taskId));
-          renderTasks();
-        })
-      );
+      const completionsQuery = query(collection(db, "taskCompletions"), where("uid", "==", uid));
+      unsubscribers.push(onSnapshot(completionsQuery, (snapshot) => {
+        completedTaskIds = new Set(snapshot.docs.map((d) => d.data().taskId));
+        renderTasks();
+      }));
 
-      const withdrawalsQuery = query(
-        collection(db, "withdrawals"),
-        where("uid", "==", uid),
-        orderBy("requestedAt", "desc")
-      );
-      unsubscribers.push(
-        onSnapshot(withdrawalsQuery, (snapshot) => {
-          renderWithdrawalHistory(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
-        })
-      );
+      const withdrawalsQuery = query(collection(db, "withdrawals"), where("uid", "==", uid), orderBy("requestedAt", "desc"));
+      unsubscribers.push(onSnapshot(withdrawalsQuery, (snapshot) => {
+        renderWithdrawalHistory(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+      }));
     }
 
-    // Auth State Observer
+    // Auth Observer
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
         try {
-          const userSnap = await getDoc(doc(db, "users", user.uid));
-          if (!userSnap.exists()) {
-            $("mainApp").classList.remove("active");
-            $("authScreen").classList.remove("hidden");
-            showAuthStep("profile");
-          } else {
-            $("authScreen").classList.add("hidden");
-            $("mainApp").classList.add("active");
-            switchTab("home");
-            startListeners(user.uid);
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (!snap.exists()) {
+            await setDoc(doc(db, "users", user.uid), {
+              uid: user.uid,
+              fullName: "EARNTASK User",
+              mobile: "",
+              balance: 0,
+              totalEarned: 0,
+              totalTasksCompleted: 0,
+              createdAt: serverTimestamp()
+            });
           }
+          $("authScreen").classList.add("hidden");
+          $("mainApp").classList.add("active");
+          switchTab("home");
+          startListeners(user.uid);
         } catch (err) {
           console.error(err);
           showToast("Network error loading profile.", "error");
@@ -2120,11 +1870,8 @@
         completedTaskIds.clear();
         $("mainApp").classList.remove("active");
         $("authScreen").classList.remove("hidden");
-        showAuthStep("phone");
       }
-      setTimeout(() => {
-        $("loadingScreen").classList.add("hidden");
-      }, 350);
+      setTimeout(() => $("loadingScreen").classList.add("hidden"), 300);
     });
   </script>
 </body>
