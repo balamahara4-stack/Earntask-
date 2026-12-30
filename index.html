@@ -143,6 +143,7 @@
       box-shadow: var(--shadow-lg);
       animation: slideDown 0.25s ease;
       pointer-events: auto;
+      word-break: break-word;
     }
 
     .toast.success { background: var(--primary-dark); }
@@ -1512,7 +1513,7 @@
         toast.style.opacity = "0";
         toast.style.transition = "opacity 0.25s ease";
         setTimeout(() => toast.remove(), 260);
-      }, 3200);
+      }, 4000);
     }
 
     async function copyToClipboard(text, successMsg = "Copied to clipboard") {
@@ -1586,7 +1587,7 @@
       $("completeProfileForm").classList.toggle("hidden", step !== "profile");
     }
 
-    // Send SMS OTP
+    // Send SMS OTP (Exact Firebase Error Code)
     async function sendOtp(phoneNumber) {
       const btn = $("sendOtpBtn");
       btn.disabled = true;
@@ -1602,12 +1603,18 @@
         showToast("SMS verification code sent!", "success");
       } catch (err) {
         console.error("SMS OTP Error:", err);
-        let msg = "Failed to send SMS code. Please check the number.";
-        if (err.code === "auth/invalid-phone-number") msg = "Invalid mobile number format.";
-        else if (err.code === "auth/too-many-requests") msg = "Too many attempts. Please try again later.";
-        else if (err.code === "auth/captcha-check-failed") msg = "reCAPTCHA failed. Refresh and try again.";
-        else if (err.code === "auth/network-request-failed") msg = "Network error. Check your internet connection.";
-        showToast(msg, "error");
+        const code = err?.code || "unknown-error";
+        const reasonMap = {
+          "auth/invalid-phone-number": "Invalid mobile number format.",
+          "auth/too-many-requests": "Too many SMS attempts. Wait and try again.",
+          "auth/quota-exceeded": "SMS quota exceeded for this project.",
+          "auth/captcha-check-failed": "reCAPTCHA check failed. Refresh and retry.",
+          "auth/unauthorized-domain": "Domain is not in Firebase Authorized domains.",
+          "auth/billing-not-enabled": "Billing (Blaze plan) is required for SMS.",
+          "auth/network-request-failed": "Network error. Check internet connection."
+        };
+        const detail = reasonMap[code] || err?.message || "SMS sending failed.";
+        showToast(`[${code}] ${detail}`, "error");
         resetRecaptcha();
       } finally {
         btn.disabled = false;
@@ -1639,7 +1646,7 @@
       await sendOtp(lastFullPhone);
     });
 
-    // Verify 6-digit OTP
+    // Verify 6-digit OTP (Exact Firebase Error Code)
     $("otpStepForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const code = $("otpCodeInput").value.trim();
@@ -1663,9 +1670,14 @@
         showToast("Mobile number verified!", "success");
       } catch (err) {
         console.error("OTP Verify Error:", err);
-        let msg = "Incorrect SMS code. Please try again.";
-        if (err.code === "auth/code-expired") msg = "Code expired. Please request a new code.";
-        showToast(msg, "error");
+        const errCode = err?.code || "unknown-error";
+        const reasonMap = {
+          "auth/invalid-verification-code": "Incorrect SMS code. Please try again.",
+          "auth/code-expired": "Code expired. Please request a new code.",
+          "auth/session-expired": "Session expired. Please resend the code."
+        };
+        const detail = reasonMap[errCode] || err?.message || "Verification failed.";
+        showToast(`[${errCode}] ${detail}`, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Verify & Login";
@@ -2088,7 +2100,6 @@
         try {
           const userSnap = await getDoc(doc(db, "users", user.uid));
           if (!userSnap.exists()) {
-            // New SMS user -> ask full name once
             $("mainApp").classList.remove("active");
             $("authScreen").classList.remove("hidden");
             showAuthStep("profile");
