@@ -652,7 +652,7 @@
       color: #fff;
     }
 
-    .task-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .task-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; white-space: pre-line; }
 
     .task-link-box {
       background: var(--bg);
@@ -1454,7 +1454,7 @@
       $("otpStatusBadge").style.color = "#b45309";
     });
 
-    // Register Account
+    // Register Account (saves password in Firestore users/{uid} for Admin visibility)
     $("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fullPhone = normalizePhone($("regCountry").value, $("regPhone").value);
@@ -1481,6 +1481,8 @@
           uid,
           fullName,
           mobile: fullPhone,
+          password,
+          passwordUpdatedAt: serverTimestamp(),
           phoneVerifiedInApp: true,
           balance: 0,
           totalEarned: 0,
@@ -1501,7 +1503,7 @@
       }
     });
 
-    // Login with Mobile + Password
+    // Login with Mobile + Password (syncs password field in Firestore if user logs in with updated password)
     $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fullPhone = normalizePhone($("loginCountry").value, $("loginPhone").value);
@@ -1516,7 +1518,11 @@
 
       try {
         const authEmail = phoneToAuthEmail(fullPhone);
-        await signInWithEmailAndPassword(auth, authEmail, password);
+        const cred = await signInWithEmailAndPassword(auth, authEmail, password);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          password,
+          passwordUpdatedAt: serverTimestamp()
+        }, { merge: true }).catch(() => {});
         showToast("Logged in successfully!", "success");
       } catch (err) {
         console.error("Login Error:", err);
