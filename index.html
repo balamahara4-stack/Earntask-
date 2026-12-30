@@ -1248,6 +1248,7 @@
       where,
       orderBy,
       onSnapshot,
+      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
     import {
@@ -1299,6 +1300,15 @@
       const div = document.createElement("div");
       div.textContent = String(str);
       return div.innerHTML;
+    }
+
+    function isSafeHttpUrl(url = "") {
+      try {
+        const parsed = new URL(String(url).trim());
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
     }
 
     function maskAccount(num = "") {
@@ -1673,8 +1683,9 @@
 
       feed.querySelectorAll(".btn-open-link").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (!btn.dataset.url) return showToast("No download link available.", "warning");
-          window.open(btn.dataset.url, "_blank", "noopener,noreferrer");
+          const u = btn.dataset.url || "";
+          if (!u || !isSafeHttpUrl(u)) return showToast("Invalid or missing download link.", "warning");
+          window.open(u, "_blank", "noopener,noreferrer");
         });
       });
 
@@ -1690,6 +1701,55 @@
       });
 
       if (wasAtBottom) feed.scrollTop = feed.scrollHeight;
+    }
+
+    // Firestore Transaction Fallback for Task Code Verification
+    async function verifyTaskCodeFirestoreFallback(taskId, code) {
+      if (!currentUser) throw new Error("Not authenticated");
+      const uid = currentUser.uid;
+      const completionId = `${uid}_${taskId}`;
+      const reward = 0.50;
+
+      await runTransaction(db, async (tx) => {
+        const secretRef = doc(db, "taskSecrets", taskId);
+        const secretSnap = await tx.get(secretRef);
+        if (!secretSnap.exists()) {
+          throw new Error("Task secret code not found.");
+        }
+
+        const expected = String(secretSnap.data().correctCode || "").trim();
+        if (!expected || code !== expected) {
+          throw new Error("Incorrect Video Code. Please Try Again.");
+        }
+
+        const compRef = doc(db, "taskCompletions", completionId);
+        const compSnap = await tx.get(compRef);
+        if (compSnap.exists()) {
+          throw new Error("You have already completed this task.");
+        }
+
+        const userRef = doc(db, "users", uid);
+        const userSnap = await tx.get(userRef);
+        const prevBal = Number(userSnap.data()?.balance || 0);
+        const prevEarned = Number(userSnap.data()?.totalEarned || 0);
+        const prevDone = Number(userSnap.data()?.totalTasksCompleted || 0);
+
+        tx.set(compRef, {
+          uid,
+          taskId,
+          reward,
+          verifiedVia: "firestore_fallback",
+          completedAt: serverTimestamp()
+        });
+
+        tx.set(userRef, {
+          balance: Number((prevBal + reward).toFixed(2)),
+          totalEarned: Number((prevEarned + reward).toFixed(2)),
+          totalTasksCompleted: prevDone + 1
+        }, { merge: true });
+      });
+
+      return { success: true };
     }
 
     async function handleTaskSubmit(btn) {
@@ -1712,21 +1772,37 @@
       btn.innerHTML = `<span class="spinner-sm"></span>`;
 
       try {
-        const res = await verifyTaskCodeFn({ taskId, code });
-        const result = res.data || {};
-        if (result.success) {
+        let result = null;
+        try {
+          const res = await verifyTaskCodeFn({ taskId, code });
+          result = res.data || {};
+        } catch (fnErr) {
+          console.warn("Cloud Function verifyTaskCode failed, trying Firestore fallback:", fnErr);
+          const fnCode = fnErr?.code || "";
+          if (
+            fnCode === "functions/not-found" ||
+            fnCode === "functions/internal" ||
+            fnCode === "functions/unavailable" ||
+            fnCode === "internal"
+          ) {
+            result = await verifyTaskCodeFirestoreFallback(taskId, code);
+          } else {
+            throw fnErr;
+          }
+        }
+
+        if (result?.success) {
           completedTaskIds.add(taskId);
           renderTasks();
           $("congratsModal").classList.add("show");
         } else {
-          errBox.textContent = result.message || "Incorrect Video Code. Please Try Again.";
+          const msg = result?.message || "Incorrect Video Code. Please Try Again.";
+          errBox.textContent = msg;
           errBox.style.display = "block";
-          showToast(result.message || "Incorrect Video Code. Please Try Again.", "error");
+          showToast(msg, "error");
         }
       } catch (err) {
-        const msg = err?.code === "functions/not-found"
-          ? "Verification service (Cloud Function) is not deployed yet."
-          : (err?.message || "Could not verify code.");
+        const msg = err?.message || "Could not verify code.";
         errBox.textContent = msg;
         errBox.style.display = "block";
         showToast(msg, "error");
@@ -1736,6 +1812,42 @@
           btn.textContent = "SUBMIT";
         }
       }
+    }
+
+    // Firestore Transaction Fallback for Withdrawal Request
+    async function requestWithdrawalFirestoreFallback(payload) {
+      if (!currentUser) throw new Error("Not authenticated");
+      const uid = currentUser.uid;
+      const amt = Number(payload.amount);
+
+      await runTransaction(db, async (tx) => {
+        const userRef = doc(db, "users", uid);
+        const userSnap = await tx.get(userRef);
+        const currentBal = Number(userSnap.data()?.balance || 0);
+        if (amt < 1000) throw new Error("Minimum withdrawal is NPR 1000.");
+        if (amt > currentBal) throw new Error("Insufficient balance.");
+
+        const wdRef = doc(collection(db, "withdrawals"));
+        tx.set(wdRef, {
+          uid,
+          fullName: payload.fullName,
+          mobile: payload.mobile,
+          amount: amt,
+          paymentMethod: payload.paymentMethod,
+          provider: payload.provider,
+          methodType: payload.methodType,
+          accountNumber: payload.accountNumber,
+          accountName: payload.accountName,
+          status: "PENDING",
+          requestedAt: serverTimestamp()
+        });
+
+        tx.update(userRef, {
+          balance: Number((currentBal - amt).toFixed(2))
+        });
+      });
+
+      return { success: true };
     }
 
     // Withdrawal Submit
@@ -1757,24 +1869,46 @@
       btn.disabled = true;
       btn.innerHTML = `<span class="spinner-sm"></span> Submitting...`;
 
+      const payload = {
+        fullName,
+        mobile,
+        amount,
+        paymentMethod: `${provider} (${methodType})`,
+        provider,
+        methodType,
+        accountNumber,
+        accountName: accountHolder
+      };
+
       try {
-        const res = await requestWithdrawalFn({
-          fullName, mobile, amount,
-          paymentMethod: `${provider} (${methodType})`,
-          provider, methodType, accountNumber, accountName: accountHolder
-        });
-        const data = res.data || {};
-        if (data.success) {
+        let data = null;
+        try {
+          const res = await requestWithdrawalFn(payload);
+          data = res.data || {};
+        } catch (fnErr) {
+          console.warn("Cloud Function requestWithdrawal failed, trying Firestore fallback:", fnErr);
+          const fnCode = fnErr?.code || "";
+          if (
+            fnCode === "functions/not-found" ||
+            fnCode === "functions/internal" ||
+            fnCode === "functions/unavailable" ||
+            fnCode === "internal"
+          ) {
+            data = await requestWithdrawalFirestoreFallback(payload);
+          } else {
+            throw fnErr;
+          }
+        }
+
+        if (data?.success) {
           showToast("Your withdrawal will be processed within 12 hours.", "success");
           $("wdAmount").value = "";
           $("wdAccountNumber").value = "";
         } else {
-          showToast(data.message || "Withdrawal failed.", "error");
+          showToast(data?.message || "Withdrawal failed.", "error");
         }
       } catch (err) {
-        const msg = err?.code === "functions/not-found"
-          ? "Withdrawal service (Cloud Function) is not deployed yet."
-          : (err?.message || "Failed to submit withdrawal request.");
+        const msg = err?.message || "Failed to submit withdrawal request.";
         showToast(msg, "error");
       } finally {
         btn.disabled = false;
