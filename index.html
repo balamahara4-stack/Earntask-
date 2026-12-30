@@ -1278,6 +1278,7 @@
     let tasksList = [];
     let completedTaskIds = new Set();
     let unsubscribers = [];
+    let fallbackTaskUnsub = null;
 
     // In-App OTP State (No SMS / No Billing)
     let pendingOtp = {
@@ -1385,6 +1386,10 @@
     function cleanupListeners() {
       unsubscribers.forEach((u) => { try { u(); } catch {} });
       unsubscribers = [];
+      if (fallbackTaskUnsub) {
+        try { fallbackTaskUnsub(); } catch {}
+        fallbackTaskUnsub = null;
+      }
     }
 
     // Auth Tabs
@@ -1816,13 +1821,17 @@
 
       unsubscribers.push(onSnapshot(doc(db, "users", uid), (snap) => {
         if (snap.exists()) renderUserProfile(snap.data());
+      }, (err) => {
+        console.error("User listener error:", err);
+        showToast(`Profile error: ${err.code || err.message}`, "error");
       }));
 
       unsubscribers.push(onSnapshot(doc(db, "settings", "app"), (snap) => {
         $("appShareLinkInput").value = (snap.exists() && snap.data().appShareLink)
           ? snap.data().appShareLink
           : "No link published yet";
-      }, () => {
+      }, (err) => {
+        console.error("Settings listener error:", err);
         $("appShareLinkInput").value = "No link published yet";
       }));
 
@@ -1830,17 +1839,38 @@
       unsubscribers.push(onSnapshot(tasksQuery, (snapshot) => {
         tasksList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderTasks();
+      }, (err) => {
+        console.error("Tasks query error:", err);
+        showToast(`Tasks error: ${err.code || err.message}`, "error");
+
+        if (!fallbackTaskUnsub) {
+          const fallbackQuery = query(collection(db, "tasks"), where("published", "==", true));
+          fallbackTaskUnsub = onSnapshot(fallbackQuery, (snapshot) => {
+            tasksList = snapshot.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
+            renderTasks();
+          }, (err2) => {
+            console.error("Fallback tasks query error:", err2);
+            showToast(`Fallback tasks error: ${err2.code || err2.message}`, "error");
+          });
+        }
       }));
 
       const completionsQuery = query(collection(db, "taskCompletions"), where("uid", "==", uid));
       unsubscribers.push(onSnapshot(completionsQuery, (snapshot) => {
         completedTaskIds = new Set(snapshot.docs.map((d) => d.data().taskId));
         renderTasks();
+      }, (err) => {
+        console.error("Completions listener error:", err);
       }));
 
       const withdrawalsQuery = query(collection(db, "withdrawals"), where("uid", "==", uid), orderBy("requestedAt", "desc"));
       unsubscribers.push(onSnapshot(withdrawalsQuery, (snapshot) => {
         renderWithdrawalHistory(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+      }, (err) => {
+        console.error("Withdrawals listener error:", err);
+        showToast(`Withdrawals error: ${err.code || err.message}`, "error");
       }));
     }
 
